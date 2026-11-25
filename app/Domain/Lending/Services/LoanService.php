@@ -7,6 +7,7 @@ namespace App\Domain\Lending\Services;
 use App\Domain\Accounting\Models\Account;
 use App\Domain\Accounting\Models\FiscalPeriod;
 use App\Domain\Accounting\Models\JournalEntry;
+use App\Domain\Accounting\Services\AccountBalanceQuery;
 use App\Domain\Accounting\Services\JournalPostingService;
 use App\Domain\Lending\Models\Loan;
 use App\Domain\Lending\Models\LoanBeneficiary;
@@ -26,6 +27,7 @@ use Carbon\CarbonImmutable;
 use DomainException;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 use RuntimeException;
 
 final class LoanService
@@ -140,6 +142,7 @@ final class LoanService
         private readonly TenantContext $tenantContext,
         private readonly LoanTrackingService $tracking,
         private readonly LoanEligibilityChecker $eligibility,
+        private readonly AccountBalanceQuery $balances,
     ) {}
 
     public function createProposal(array $data, int $userId): Loan
@@ -843,10 +846,31 @@ final class LoanService
             if ($totalAllocated > 0) {
                 $cashAccount = Account::on('tenant')
                     ->where('row_id', (int) $data['disbursement_account_row_id'])
+                    ->lockForUpdate()
                     ->firstOrFail();
                 $productCode = (string) ($loan->product?->code ?? '');
                 $receivableAccount = $this->resolveReceivableAccount($productCode, $loan);
                 $disbursedAt = CarbonImmutable::parse((string) $data['disbursed_at'])->toDateString();
+
+                // Cegah pencairan yang membuat saldo kas/bank negatif. Saldo
+                // dihitung dari jurnal posted + saldo awal pada tanggal cair.
+                // Tenant yang belum memiliki saldo awal/jurnal kas sama sekali
+                // (mis. data uji/migrasi belum lengkap) tetap diizinkan agar
+                // alur lama tidak terhenti; penjagaan aktif setelah kas punya
+                // riwayat saldo.
+                $cashBalance = $this->balances
+                    ->asOfRaw($cashAccount, CarbonImmutable::parse($disbursedAt))['signed'];
+
+                if ($this->cashAccountHasHistory($cashAccount) && round($cashBalance, 2) < round($totalAllocated, 2)) {
+                    throw ValidationException::withMessages([
+                        'disbursement_account_row_id' => sprintf(
+                            'Saldo %s tidak mencukupi. Saldo tersedia Rp %s, kebutuhan pencairan Rp %s.',
+                            $cashAccount->name,
+                            number_format((float) $cashBalance, 2, ',', '.'),
+                            number_format((float) $totalAllocated, 2, ',', '.'),
+                        ),
+                    ]);
+                }
 
                 $this->ensureFiscalPeriod($disbursedAt);
                 $this->createDisbursementJournal(
@@ -861,6 +885,32 @@ final class LoanService
 
             return $loan->fresh();
         });
+    }
+
+    private function cashAccountHasHistory(Account $account): bool
+    {
+        $tenantId = $this->tenantContext->id();
+
+        $hasJournal = DB::connection('tenant')
+            ->table('journal_lines as lines')
+            ->join('journal_entries as entries', function ($join): void {
+                $join->on('entries.tenant_id', '=', 'lines.tenant_id')
+                    ->on('entries.row_id', '=', 'lines.journal_entry_row_id');
+            })
+            ->where('lines.tenant_id', $tenantId)
+            ->where('lines.account_row_id', (int) $account->row_id)
+            ->where('entries.status', 'posted')
+            ->exists();
+
+        if ($hasJournal) {
+            return true;
+        }
+
+        return DB::connection('tenant')
+            ->table('account_opening_balances')
+            ->where('tenant_id', $tenantId)
+            ->where('account_row_id', (int) $account->row_id)
+            ->exists();
     }
 
     private function resolveReceivableAccount(string $productCode, ?Loan $loan = null): Account

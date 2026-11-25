@@ -6,6 +6,7 @@ namespace App\Http\Controllers\Savings;
 
 use App\Domain\Membership\Models\Member;
 use App\Domain\Savings\Models\SavingsProduct;
+use App\Domain\Savings\Services\SavingsAccountingService;
 use App\Domain\Savings\Services\SavingsModuleManager;
 use App\Domain\Savings\Services\SavingsService;
 use App\Http\Requests\Savings\SavingsTransactionRequest;
@@ -26,6 +27,7 @@ final class SavingsController
     public function __construct(
         private readonly SavingsService $savings,
         private readonly SavingsModuleManager $modules,
+        private readonly SavingsAccountingService $accounting,
     ) {}
 
     public function index(Request $request): Response
@@ -101,6 +103,7 @@ final class SavingsController
                 'minimum_withdrawal_balance' => (float) $settings['minimum_withdrawal_balance'],
             ],
             'selectedMember' => $selectedMember,
+            'cashAccounts' => $this->accounting->cashAccountOptions(),
         ]);
     }
 
@@ -149,6 +152,7 @@ final class SavingsController
             'statement' => $this->savings->statement($model, $year, $month),
             'filters' => ['year' => $year, 'month' => $month],
             'settings' => $this->modules->settings(),
+            'cashAccounts' => $this->accounting->cashAccountOptions(),
         ]);
     }
 

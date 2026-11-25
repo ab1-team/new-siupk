@@ -103,6 +103,7 @@ final readonly class SimpananReportService
         /** @var list<Account> $accounts */
         $accounts = Account::query()
             ->where('account_type', 'liability')
+            ->where('is_postable', true)
             ->where(function ($q) use ($asOf): void {
                 // Active today OR deactivated but still on the books at the
                 // as-of date — same heuristic used by other reports.
@@ -110,7 +111,6 @@ final readonly class SimpananReportService
                     ->orWhereNull('deactivated_at')
                     ->orWhere('deactivated_at', '>', $asOf->toDateString());
             })
-            ->whereDate('created_at', '<=', $asOf->toDateString())
             ->orderBy('code')
             ->get(['row_id', 'code', 'name', 'normal_balance', 'level', 'parent_row_id']);
 

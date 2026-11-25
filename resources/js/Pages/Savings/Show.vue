@@ -29,6 +29,7 @@ const props = defineProps({
     statement: { type: Object, default: null },
     filters: { type: Object, default: () => ({ year: 0, month: 0 }) },
     settings: { type: Object, default: () => ({}) },
+    cashAccounts: { type: Array, default: () => [] },
 });
 
 const today = new Date().toLocaleDateString('en-CA');
@@ -124,6 +125,7 @@ const txForm = useForm({
     transaction_date: today,
     reference: '',
     description: '',
+    cash_account_row_id: props.cashAccounts[0]?.value ?? '',
 });
 
 const editForm = useForm({
@@ -170,6 +172,7 @@ function openTransaction(type) {
     txForm.description = type === 'setoran'
         ? `Setor Tunai Rekening ${props.account.account_number}`
         : `Tarik Tunai Rekening ${props.account.account_number}`;
+    txForm.cash_account_row_id = props.cashAccounts[0]?.value ?? '';
     txOpen.value = true;
 }
 
@@ -692,6 +695,13 @@ function typeTone(type) {
                     v-model="txForm.transaction_date"
                     :label="t('Tanggal Transaksi')"
                     :error="txForm.errors.transaction_date"
+                />
+                <SmartSelect
+                    v-model="txForm.cash_account_row_id"
+                    :options="cashAccounts"
+                    :label="txForm.type === 'penarikan' ? t('Kas/Bank Tujuan') : t('Sumber Kas/Bank')"
+                    :placeholder="t('Pilih akun kas/bank')"
+                    :error="txForm.errors.cash_account_row_id"
                 />
                 <AppInput
                     v-model="txForm.reference"

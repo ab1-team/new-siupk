@@ -4,7 +4,10 @@ declare(strict_types=1);
 
 namespace App\Http\Requests\Savings;
 
+use App\Domain\Accounting\Models\Account;
+use App\Tenancy\TenantContext;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 final class StoreSavingsAccountRequest extends FormRequest
 {
@@ -31,6 +34,15 @@ final class StoreSavingsAccountRequest extends FormRequest
             'guardian_name' => ['nullable', 'string', 'max:100'],
             'relationship' => ['nullable', 'string', 'max:50'],
             'notes' => ['nullable', 'string', 'max:1000'],
+            'cash_account_row_id' => [
+                'nullable',
+                'integer',
+                Rule::exists(Account::class, 'row_id')->where(
+                    fn ($query) => $query
+                        ->where('tenant_id', app(TenantContext::class)->id())
+                        ->where('is_active', true),
+                ),
+            ],
         ];
     }
 }

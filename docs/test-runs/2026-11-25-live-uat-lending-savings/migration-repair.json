@@ -1,0 +1,76 @@
+{
+  "tenant": "kec-320630",
+  "tenant_id": 5,
+  "executed_at": "2026-11-25",
+  "backup": "%LOCALAPPDATA%\\Temp\\opencode\\siupknext_shard_before_anomaly_repair.sql",
+  "commands": [
+    "php artisan legacy:audit-data 5 --fix --dry-run",
+    "php artisan legacy:audit-data 5 --fix",
+    "php artisan legacy:audit-data 5 --fix --dry-run"
+  ],
+  "before": {
+    "negative_savings": {
+      "count": 1,
+      "total": -300000,
+      "accounts": ["1-001.52114-01"]
+    },
+    "groups_without_active_members": 78,
+    "loan_status_mismatches": 103,
+    "overdue_installments": {
+      "count": 2884,
+      "loans": 119,
+      "outstanding": 1685073155
+    }
+  },
+  "applied": {
+    "group_members_inserted": 145,
+    "loan_statuses_updated": 87,
+    "status_histories_inserted": 16
+  },
+  "after": {
+    "negative_savings": {
+      "count": 1,
+      "total": -300000,
+      "accounts": ["1-001.52114-01"],
+      "policy": "historical balance preserved; new withdrawals are blocked when allow_negative_balance=false"
+    },
+    "groups_without_active_members": {
+      "count": 3,
+      "groups": [
+        "32063020050036 DEDERUK",
+        "32063020030287 (kb) Abdul Rohman",
+        "32063020070164 (kb) Yudha Darmadi"
+      ],
+      "reason": "legacy source has no pinjaman_anggota/beneficiary rows, so members cannot be linked without inventing people"
+    },
+    "loan_status_mismatches": 0,
+    "loan_status_counts": {
+      "active": 110,
+      "rescheduled": 11,
+      "written_off": 4,
+      "completed": 3
+    },
+    "overdue_installments": {
+      "count": 2884,
+      "loans": 119,
+      "outstanding": 1685073155,
+      "note": "historical arrears after status synchronization; business collection/aging decision"
+    }
+  },
+  "verification": {
+    "loan_176": {
+      "legacy_id": 140707,
+      "status": "active",
+      "last_history_status": "active"
+    },
+    "group_644": {
+      "code": "32063020020146",
+      "active_members": 2
+    },
+    "idempotent_second_dry_run": {
+      "group_members_inserted": 0,
+      "loan_statuses_updated": 0,
+      "status_histories_inserted": 0
+    }
+  }
+}

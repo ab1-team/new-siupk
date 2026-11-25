@@ -96,7 +96,9 @@ final class LegacyLendingNormalizer
 
         $term = max(0, (int) (LegacyRow::str($row, ['jangka']) ?? '0'));
         $seq = max(1, (int) ($row->pinjaman_ke ?? 1));
-        $status = $this->mapStatus(LegacyRow::str($row, ['status']));
+        $disbursedAt = LegacyRow::date($row, ['tgl_cair']);
+        $completedAt = LegacyRow::date($row, ['tgl_lunas']);
+        $status = $this->resolveStatus(LegacyRow::str($row, ['status']), $disbursedAt);
         $method = self::mapInstallmentMethod(LegacyRow::str($row, ['jenis_jasa']));
         $system = self::mapInstallmentSystem(
             (int) (LegacyRow::str($row, ['sistem_angsuran']) ?? '0'),
@@ -128,8 +130,8 @@ final class LegacyLendingNormalizer
                 verifiedAt: LegacyRow::date($row, ['tgl_verifikasi']),
                 approvedAt: LegacyRow::date($row, ['tgl_dana']),
                 fundedAt: LegacyRow::date($row, ['tgl_tunggu']),
-                disbursedAt: LegacyRow::date($row, ['tgl_cair']),
-                completedAt: LegacyRow::date($row, ['tgl_lunas']),
+                disbursedAt: $disbursedAt,
+                completedAt: $completedAt,
                 loanNumber: $loanNumber,
                 verificationNotes: LegacyRow::str($row, ['catatan_verifikasi']),
                 guidanceNotes: LegacyRow::str($row, ['catatan_bimbingan']),
@@ -190,7 +192,9 @@ final class LegacyLendingNormalizer
 
         $term = max(0, (int) (LegacyRow::str($row, ['jangka']) ?? '0'));
         $seq = max(1, (int) ($row->pinjaman_ke ?? 1));
-        $status = $this->mapStatus(LegacyRow::str($row, ['status']));
+        $disbursedAt = LegacyRow::date($row, ['tgl_cair']);
+        $completedAt = LegacyRow::date($row, ['tgl_lunas']);
+        $status = $this->resolveStatus(LegacyRow::str($row, ['status']), $disbursedAt);
         $method = self::mapInstallmentMethod(LegacyRow::str($row, ['jenis_jasa']));
         $system = self::mapInstallmentSystem(
             (int) (LegacyRow::str($row, ['sistem_angsuran']) ?? '0'),
@@ -222,8 +226,8 @@ final class LegacyLendingNormalizer
                 verifiedAt: LegacyRow::date($row, ['tgl_verifikasi']),
                 approvedAt: LegacyRow::date($row, ['tgl_dana']),
                 fundedAt: LegacyRow::date($row, ['tgl_tunggu']),
-                disbursedAt: LegacyRow::date($row, ['tgl_cair']),
-                completedAt: LegacyRow::date($row, ['tgl_lunas']),
+                disbursedAt: $disbursedAt,
+                completedAt: $completedAt,
                 loanNumber: $loanNumber,
                 verificationNotes: LegacyRow::str($row, ['catatan_verifikasi']),
                 guidanceNotes: LegacyRow::str($row, ['catatan_bimbingan']),
@@ -563,6 +567,23 @@ final class LegacyLendingNormalizer
             'T' => 'draft',
             default => $v === '' ? 'active' : 'active',
         };
+    }
+
+    /**
+     * Status legacy sering masih W/P/V/T walaupun tanggal pencairan sudah ada.
+     * Jadwal dan riwayat status memakai tanggal tersebut sebagai bukti pinjaman
+     * sudah aktif, jadi status header harus ikut dipromosikan agar tidak
+     * menghasilkan history "waiting → active" dengan header "waiting".
+     */
+    private function resolveStatus(?string $raw, ?string $disbursedAt): string
+    {
+        $status = $this->mapStatus($raw);
+
+        if ($disbursedAt !== null && in_array($status, ['draft', 'proposed', 'verified', 'waiting'], true)) {
+            return 'active';
+        }
+
+        return $status;
     }
 
     /**

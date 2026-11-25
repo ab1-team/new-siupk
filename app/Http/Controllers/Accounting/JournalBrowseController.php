@@ -291,7 +291,10 @@ final class JournalBrowseController
             return back()->with('error', $e->getMessage())->withInput();
         }
 
-        return back()->with(
+        return to_route('accounting.journal-entries.index', [
+            'from' => $data['transaction_date'],
+            'to' => $data['transaction_date'],
+        ])->with(
             'success',
             sprintf(
                 'Jurnal #%d dikoreksi. Reversal #%d + jurnal baru #%d dibuat.',

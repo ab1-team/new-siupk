@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Migration;
 
+use App\Domain\Lending\Support\LegacyProductKode;
 use App\Domain\Migration\Lending\DTO\NormalizedGroupLoan;
 use App\Domain\Migration\Lending\LegacyLendingNormalizer;
 use App\Domain\Migration\Support\LegacyAmountParser;
@@ -138,6 +139,42 @@ final class LegacyLendingInstallmentSystemTest extends TestCase
         self::assertSame('monthly', $loan->interestFrequency);
         self::assertSame(0, $loan->principalGraceMonths);
         self::assertSame(0, $loan->interestGraceMonths);
+    }
+
+    public function test_legacy_product_kode_is_preserved_for_account_mapping(): void
+    {
+        $loan = $this->normalize(['jpp_kode' => '7']);
+
+        self::assertSame('07', $loan->legacyProductCode);
+    }
+
+    public function test_jenis_pp_maps_to_legacy_product_kode(): void
+    {
+        self::assertSame('01', LegacyProductKode::fromJenisPp(1));
+        self::assertSame('05', LegacyProductKode::fromJenisPp(9));
+        self::assertSame('07', LegacyProductKode::fromJenisPp(13));
+        self::assertSame('04', LegacyProductKode::fromJenisPp(16));
+    }
+
+    public function test_disbursed_legacy_waiting_loan_is_promoted_to_active(): void
+    {
+        $loan = $this->normalize([
+            'status' => 'W',
+            'tgl_cair' => '2025-02-26',
+        ]);
+
+        self::assertSame('active', $loan->status);
+    }
+
+    public function test_terminal_legacy_status_is_preserved(): void
+    {
+        $loan = $this->normalize([
+            'status' => 'R',
+            'tgl_cair' => '2025-02-26',
+            'tgl_lunas' => '2025-06-26',
+        ]);
+
+        self::assertSame('rescheduled', $loan->status);
     }
 
     /**

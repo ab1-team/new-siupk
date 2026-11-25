@@ -271,6 +271,35 @@ final class LoanLifecycleTest extends TestCase
         self::assertSame('waiting', $loan->fresh()->status);
     }
 
+    public function test_disburse_rejects_when_cash_balance_is_insufficient(): void
+    {
+        $loan = $this->createProposal();
+        $this->verifiedLoan($loan);
+        $this->approvedLoan($loan);
+
+        DB::connection('tenant')->table('account_opening_balances')->insert([
+            'tenant_id' => $this->testTenant->row_id,
+            'id' => 1,
+            'account_row_id' => $this->disbursementAccount->row_id,
+            'fiscal_year' => (int) now()->year,
+            'debit' => 1000,
+            'credit' => 0,
+            'source' => 'test',
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+
+        $this->actingAs($this->user)
+            ->patch('/lending/loans/'.$loan->row_id.'/disburse', [
+                'disbursed_at' => now()->toDateString(),
+                'disbursement_account_row_id' => $this->disbursementAccount->row_id,
+                'disbursement_notes' => 'Kas tidak cukup.',
+            ])
+            ->assertSessionHasErrors('disbursement_account_row_id');
+
+        self::assertSame('waiting', $loan->fresh()->status);
+    }
+
     public function test_show_requires_authentication(): void
     {
         $loan = $this->createProposal();

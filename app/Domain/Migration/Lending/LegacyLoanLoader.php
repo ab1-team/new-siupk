@@ -209,6 +209,17 @@ final class LegacyLoanLoader
                         ],
                     ];
 
+                    $terminal = $this->terminalStage(
+                        $loan->status,
+                        $loan->completedAt ?? $loan->disbursedAt,
+                        $loan->principal,
+                    );
+                    if ($terminal !== null) {
+                        $last = $stages === [] ? null : $stages[array_key_last($stages)];
+                        $terminal['from_status'] = $last['to_status'] ?? 'active';
+                        $stages[] = $terminal;
+                    }
+
                     foreach ($stages as $stage) {
                         if ($stage['changed_at'] === null) {
                             continue;
@@ -1180,10 +1191,48 @@ final class LegacyLoanLoader
             ],
         ];
 
-        return array_values(array_filter(
+        $stages = array_values(array_filter(
             $stages,
             static fn (array $stage): bool => $stage['changed_at'] !== null,
         ));
+
+        $terminal = $this->terminalStage(
+            $loan->status,
+            $loan->completedAt ?? $loan->disbursedAt,
+            $loan->principal,
+        );
+        if ($terminal !== null) {
+            $last = $stages === [] ? null : $stages[array_key_last($stages)];
+            $terminal['from_status'] = $last['to_status'] ?? 'active';
+            $stages[] = $terminal;
+        }
+
+        return $stages;
+    }
+
+    /**
+     * @return array{from_status: string, to_status: string, changed_at: string, principal_amount: ?string, notes: string}|null
+     */
+    private function terminalStage(string $status, ?string $changedAt, ?string $principal): ?array
+    {
+        $toStatus = match ($status) {
+            'completed' => 'completed',
+            'written_off' => 'written_off',
+            'rescheduled' => 'rescheduled',
+            default => null,
+        };
+
+        if ($toStatus === null || $changedAt === null) {
+            return null;
+        }
+
+        return [
+            'from_status' => 'active',
+            'to_status' => $toStatus,
+            'changed_at' => $changedAt,
+            'principal_amount' => $principal,
+            'notes' => 'Status akhir legacy.',
+        ];
     }
 
     /**

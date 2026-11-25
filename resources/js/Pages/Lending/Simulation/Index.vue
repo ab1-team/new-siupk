@@ -734,18 +734,18 @@ function formatNumber(value) {
                                     />
                                     <div class="mt-1.5 flex flex-wrap gap-1">
                                         <button
-                                            v-for="t in TENOR_PRESETS"
-                                            :key="t"
+                                            v-for="tenor in TENOR_PRESETS"
+                                            :key="tenor"
                                             type="button"
-                                            @click="form.term_months = t"
+                                            @click="form.term_months = tenor"
                                             :class="[
                                                 'rounded-md px-2 py-0.5 text-[10px] font-medium transition sm:text-[11px]',
-                                                form.term_months === t
+                                                form.term_months === tenor
                                                     ? 'bg-primary text-on-primary font-semibold'
                                                     : 'bg-surface-container text-on-surface-variant hover:bg-surface-container-high',
                                             ]"
                                         >
-                                            {{ t }} {{ t('bln') }}
+                                            {{ tenor }} {{ t('bln') }}
                                         </button>
                                     </div>
                                 </div>

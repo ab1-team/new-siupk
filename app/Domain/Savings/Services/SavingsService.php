@@ -37,6 +37,7 @@ final class SavingsService
     public function __construct(
         private readonly TenantContext $context,
         private readonly SavingsModuleManager $modules,
+        private readonly SavingsAccountingService $accounting,
     ) {}
 
     /**
@@ -281,6 +282,9 @@ final class SavingsService
             $adminFee,
             $openingFee
         ): SavingsAccount {
+            $cashAccountRowId = isset($data['cash_account_row_id'])
+                ? (int) $data['cash_account_row_id']
+                : null;
             // Kunci baris anggota agar dua permintaan bersamaan tidak dapat
             // membuka dua rekening aktif untuk jenis simpanan yang sama.
             Member::query()->whereKey($member->row_id)->lockForUpdate()->first();
@@ -311,7 +315,7 @@ final class SavingsService
             ]);
 
             if (bccomp($openingAmount, '0.00', 2) > 0) {
-                $this->insertTransaction($account, [
+                $openingTransaction = $this->insertTransaction($account, [
                     'type' => SavingsTransaction::TYPE_OPENING,
                     'code' => SavingsTransaction::CODE_OPENING,
                     'direction' => 'in',
@@ -320,12 +324,19 @@ final class SavingsService
                     'reference' => 'SETORAN-AWAL',
                     'description' => 'Setoran Awal '.$product->name,
                 ], $userId);
+
+                $this->accounting->postTransaction(
+                    $account,
+                    $openingTransaction,
+                    $userId,
+                    $cashAccountRowId,
+                );
             }
 
             // SIUPK memotong biaya buka buku dari setoran awal sebagai mutasi
             // debit tersendiri, bukan mengurangi nominal setoran.
             if (bccomp($this->money($openingFee), '0.00', 2) > 0) {
-                $this->insertTransaction($account, [
+                $feeTransaction = $this->insertTransaction($account, [
                     'type' => SavingsTransaction::TYPE_ADMIN,
                     'code' => SavingsTransaction::CODE_ADMIN,
                     'direction' => 'out',
@@ -334,6 +345,13 @@ final class SavingsService
                     'reference' => 'BIAYA-BUKA',
                     'description' => 'Biaya Buka Buku '.$product->name,
                 ], $userId);
+
+                $this->accounting->postTransaction(
+                    $account,
+                    $feeTransaction,
+                    $userId,
+                    $cashAccountRowId,
+                );
             }
 
             $this->recalculateAccount((int) $account->row_id);
@@ -408,9 +426,13 @@ final class SavingsService
                     ?? '0.00'
             );
 
+            // Hanya tanggal setelahnya yang membatasi. Transaksi baru selalu
+            // ditempatkan di urutan terakhir pada tanggal yang sama, sehingga
+            // saldo historis hari itu (sebelum transaksi baru) tidak boleh
+            // dianggap sebagai saldo yang tersedia.
             $lowestAfter = SavingsTransaction::query()
                 ->where('account_row_id', $locked->row_id)
-                ->whereDate('transaction_date', '>=', $date)
+                ->whereDate('transaction_date', '>', $date)
                 ->min('balance_after');
 
             $available = $balanceAtDate;
@@ -462,6 +484,13 @@ final class SavingsService
             ], $userId);
 
             $this->recalculateAccount((int) $locked->row_id);
+
+            $this->accounting->postTransaction(
+                $locked,
+                $transaction,
+                $userId,
+                isset($data['cash_account_row_id']) ? (int) $data['cash_account_row_id'] : null,
+            );
 
             return $transaction;
         });
@@ -897,7 +926,7 @@ final class SavingsService
                     $inserted = false;
 
                     if (! $row['posted_interest'] && bccomp($gross, '0.00', 2) > 0) {
-                        $this->insertTransaction($account, [
+                        $interestTransaction = $this->insertTransaction($account, [
                             'type' => SavingsTransaction::TYPE_INTEREST,
                             'code' => SavingsTransaction::CODE_INTEREST,
                             'direction' => 'in',
@@ -909,11 +938,13 @@ final class SavingsService
                             'interest_run_row_id' => $run->row_id,
                         ], $userId);
 
+                        $this->accounting->postTransaction($account, $interestTransaction, $userId);
+
                         $inserted = true;
                     }
 
                     if (! $row['posted_tax'] && bccomp($tax, '0.00', 2) > 0) {
-                        $this->insertTransaction($account, [
+                        $taxTransaction = $this->insertTransaction($account, [
                             'type' => SavingsTransaction::TYPE_TAX,
                             'code' => SavingsTransaction::CODE_TAX,
                             'direction' => 'out',
@@ -925,13 +956,15 @@ final class SavingsService
                             'interest_run_row_id' => $run->row_id,
                         ], $userId);
 
+                        $this->accounting->postTransaction($account, $taxTransaction, $userId);
+
                         $inserted = true;
                     }
 
                     if (! $row['posted_admin'] && bccomp($admin, '0.00', 2) > 0) {
                         // SIUPK menagih admin penuh setiap periode, tanpa
                         // membatasi pada saldo yang tersedia.
-                        $this->insertTransaction($account, [
+                        $adminTransaction = $this->insertTransaction($account, [
                             'type' => SavingsTransaction::TYPE_ADMIN,
                             'code' => SavingsTransaction::CODE_ADMIN,
                             'direction' => 'out',
@@ -942,6 +975,8 @@ final class SavingsService
                                 .' bulan '.$month.' '.$year,
                             'interest_run_row_id' => $run->row_id,
                         ], $userId);
+
+                        $this->accounting->postTransaction($account, $adminTransaction, $userId);
 
                         $inserted = true;
                     }
@@ -981,14 +1016,20 @@ final class SavingsService
         }
     }
 
-    public function voidInterestRun(SavingsInterestRun $run): void
+    public function voidInterestRun(SavingsInterestRun $run, int $userId): void
     {
-        DB::connection($this->connectionName())->transaction(function () use ($run): void {
+        DB::connection($this->connectionName())->transaction(function () use ($run, $userId): void {
             $transactions = SavingsTransaction::query()
                 ->where('interest_run_row_id', $run->row_id)
-                ->get(['row_id', 'account_row_id']);
+                ->get();
 
             $accountIds = $transactions->pluck('account_row_id')->unique()->map(fn ($id): int => (int) $id)->all();
+
+            $this->accounting->reverseTransactions(
+                transactions: $transactions,
+                userId: $userId,
+                reason: 'Pembatalan proses bunga periode '.($run->period ?: '#'.$run->row_id),
+            );
 
             SavingsTransaction::query()->where('interest_run_row_id', $run->row_id)->delete();
 

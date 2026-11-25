@@ -194,7 +194,7 @@ function transactionTypeLabel(value) {
                     </div>
                 </template>
 
-                <form class="space-y-5" @submit.prevent="submit">
+                <form class="space-y-5" novalidate @submit.prevent="submit">
                     <div class="grid gap-4 sm:grid-cols-2">
                         <AppDatePicker v-model="form.transaction_date" :label="t('Tanggal Transaksi')" required :error="form.errors.transaction_date" />
                         <SmartSelect v-model="form.transaction_type" :options="props.transactionTypes" :label="t('Jenis Transaksi')" :placeholder="t('Pilih jenis transaksi')" required :error="form.errors.transaction_type" />

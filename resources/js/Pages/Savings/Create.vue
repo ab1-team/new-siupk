@@ -20,6 +20,7 @@ const props = defineProps({
     products: { type: Array, default: () => [] },
     settings: { type: Object, default: () => ({}) },
     selectedMember: { type: Object, default: null },
+    cashAccounts: { type: Array, default: () => [] },
 });
 
 const today = new Date().toLocaleDateString('en-CA');
@@ -40,6 +41,7 @@ const form = useForm({
     guardian_name: '',
     relationship: '',
     notes: '',
+    cash_account_row_id: props.cashAccounts[0]?.value ?? '',
 });
 
 const members = ref(props.selectedMember ? [props.selectedMember] : []);
@@ -216,6 +218,14 @@ onMounted(() => {
                             :icon="null"
                             :show-stepper="false"
                             :error="form.errors.opening_amount"
+                        />
+
+                        <SmartSelect
+                            v-model="form.cash_account_row_id"
+                            :options="cashAccounts"
+                            :label="t('Sumber Kas/Bank')"
+                            :placeholder="t('Pilih akun kas/bank')"
+                            :error="form.errors.cash_account_row_id"
                         />
 
                         <SmartSelect

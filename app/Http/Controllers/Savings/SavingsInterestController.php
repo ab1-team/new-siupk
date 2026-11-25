@@ -88,12 +88,12 @@ final class SavingsInterestController
         );
     }
 
-    public function destroy(int $run): RedirectResponse
+    public function destroy(Request $request, int $run): RedirectResponse
     {
         $model = SavingsInterestRun::query()->whereKey($run)->firstOrFail();
 
         try {
-            $this->savings->voidInterestRun($model);
+            $this->savings->voidInterestRun($model, (int) $request->user()->row_id);
         } catch (Throwable $exception) {
             return back()->with('error', 'Gagal membatalkan proses bunga: '.$exception->getMessage());
         }
