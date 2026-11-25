@@ -1,0 +1,65 @@
+{
+  "startedAt": "2026-11-25T01:59:09.892Z",
+  "steps": [
+    {
+      "name": "Login superadmin",
+      "detail": "http://siupknext.test/admin",
+      "at": "2026-11-25T01:59:18.206Z"
+    },
+    {
+      "name": "Buka detail tenant demo",
+      "detail": "http://siupknext.test/admin/tenants/12",
+      "at": "2026-11-25T01:59:23.165Z"
+    },
+    {
+      "name": "Guard UI bekerja",
+      "detail": "tombol konfirmasi disabled saat kode belum cocok",
+      "at": "2026-11-25T01:59:27.209Z"
+    },
+    {
+      "name": "Purge via UI selesai",
+      "detail": "http://siupknext.test/admin/tenants",
+      "at": "2026-11-25T01:59:35.512Z"
+    },
+    {
+      "name": "Tenant demo hilang dari daftar",
+      "detail": "OK",
+      "at": "2026-11-25T01:59:37.272Z"
+    },
+    {
+      "name": "Domain setelah purge",
+      "detail": "HTTP 404",
+      "at": "2026-11-25T01:59:39.213Z"
+    },
+    {
+      "name": "Recreate via command",
+      "detail": "  URL      : http://demo.siupknext.test/login\r |   Username : demo.admin\r |   Password : Demo#2026! (semua akun role memakai password ini)\r |   Akun role: demo.admin, demo.kasir, demo.verifikator, demo.viewer, demo.regency_supervisor, demo.province_supervisor, demo.pengawas, demo.village_operator, demo.direktur_lembaga, demo.anggota",
+      "at": "2026-11-25T01:59:50.629Z"
+    },
+    {
+      "name": "Domain setelah recreate",
+      "detail": "HTTP 200",
+      "at": "2026-11-25T01:59:53.130Z"
+    },
+    {
+      "name": "Login tenant berhasil",
+      "detail": "http://demo.siupknext.test/dashboard",
+      "at": "2026-11-25T02:00:01.838Z"
+    }
+  ],
+  "screenshots": [
+    "C:\\laragon\\www\\siupknext\\docs\\test-runs\\2026-11-25-tenant-purge\\01-superadmin-dashboard.png",
+    "C:\\laragon\\www\\siupknext\\docs\\test-runs\\2026-11-25-tenant-purge\\02-daftar-tenant.png",
+    "C:\\laragon\\www\\siupknext\\docs\\test-runs\\2026-11-25-tenant-purge\\03-zona-hapus-tenant.png",
+    "C:\\laragon\\www\\siupknext\\docs\\test-runs\\2026-11-25-tenant-purge\\04-dialog-konfirmasi.png",
+    "C:\\laragon\\www\\siupknext\\docs\\test-runs\\2026-11-25-tenant-purge\\05-konfirmasi-salah-disabled.png",
+    "C:\\laragon\\www\\siupknext\\docs\\test-runs\\2026-11-25-tenant-purge\\06-konfirmasi-benar-aktif.png",
+    "C:\\laragon\\www\\siupknext\\docs\\test-runs\\2026-11-25-tenant-purge\\07-setelah-purge-daftar.png",
+    "C:\\laragon\\www\\siupknext\\docs\\test-runs\\2026-11-25-tenant-purge\\08-domain-login-404.png",
+    "C:\\laragon\\www\\siupknext\\docs\\test-runs\\2026-11-25-tenant-purge\\09-domain-login-kembali-200.png",
+    "C:\\laragon\\www\\siupknext\\docs\\test-runs\\2026-11-25-tenant-purge\\10-tenant-dashboard.png"
+  ],
+  "errors": [],
+  "ok": true,
+  "finishedAt": "2026-11-25T02:00:01.871Z"
+}

@@ -247,6 +247,7 @@ Route::middleware(['auth', 'superadmin'])->prefix('admin')->name('admin.')->grou
     Route::post('/tenants/{tenant}/activate', [AdminTenantController::class, 'activate'])->name('tenants.activate');
     Route::post('/tenants/{tenant}/impersonate', [AdminTenantImpersonationController::class, 'impersonate'])->name('tenants.impersonate');
     Route::post('/tenants/{tenant}/repair', [AdminTenantController::class, 'repair'])->name('tenants.repair');
+    Route::post('/tenants/{tenant}/purge', [AdminTenantController::class, 'purge'])->name('tenants.purge');
     Route::post('/tenants/{tenant}/subscription', [AdminTenantController::class, 'assignSubscription'])->name('tenants.subscription');
 
     Route::prefix('/tenants/{tenant}/modules/simpanan')->name('tenants.savings.')->group(function (): void {

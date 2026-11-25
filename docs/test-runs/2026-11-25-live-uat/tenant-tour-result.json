@@ -1,0 +1,182 @@
+{
+  "results": [
+    {
+      "text": "dashboardHome",
+      "href": "/dashboard",
+      "status": 200,
+      "heading": "Home",
+      "error": ""
+    },
+    {
+      "text": "settingsSettings",
+      "href": "/settings",
+      "status": 200,
+      "heading": "Home",
+      "error": ""
+    },
+    {
+      "text": "chatWhatsApp Gateway",
+      "href": "/settings/whatsapp",
+      "status": 200,
+      "heading": "Home",
+      "error": ""
+    },
+    {
+      "text": "account_circleMy Portal",
+      "href": "/portal",
+      "status": 404,
+      "heading": "Halaman Tidak Ditemukan",
+      "error": ""
+    },
+    {
+      "text": "add_cardOpen Account",
+      "href": "/simpanan/create",
+      "status": 200,
+      "heading": "Home",
+      "error": ""
+    },
+    {
+      "text": "savingsSavings Account",
+      "href": "/simpanan",
+      "status": 200,
+      "heading": "Home",
+      "error": ""
+    },
+    {
+      "text": "percentInterest & Taxes",
+      "href": "/simpanan/bunga",
+      "status": 200,
+      "heading": "Home",
+      "error": ""
+    },
+    {
+      "text": "account_treeChart of Accounts",
+      "href": "/accounting/chart-of-accounts",
+      "status": 200,
+      "heading": "Home",
+      "error": ""
+    },
+    {
+      "text": "receipt_longInvoice List",
+      "href": "/billing/invoices",
+      "status": 200,
+      "heading": "Home",
+      "error": ""
+    },
+    {
+      "text": "articleNews",
+      "href": "/website/posts",
+      "status": 200,
+      "heading": "Home",
+      "error": ""
+    },
+    {
+      "text": "descriptionPages",
+      "href": "/website/pages",
+      "status": 200,
+      "heading": "Home",
+      "error": ""
+    },
+    {
+      "text": "tuneSite Settings",
+      "href": "/website/settings",
+      "status": 200,
+      "heading": "Home",
+      "error": ""
+    },
+    {
+      "text": "inboxInbox",
+      "href": "/website/messages",
+      "status": 200,
+      "heading": "Home",
+      "error": ""
+    },
+    {
+      "text": "history_edu",
+      "href": "/changelog",
+      "status": 200,
+      "heading": "Home",
+      "error": ""
+    },
+    {
+      "text": "Administrator DemoDemo",
+      "href": "/profile",
+      "status": 200,
+      "heading": "Home",
+      "error": ""
+    },
+    {
+      "text": "Details →",
+      "href": "/accounting/reports",
+      "status": 200,
+      "heading": "Home",
+      "error": ""
+    },
+    {
+      "text": "View →",
+      "href": "/lending/loans",
+      "status": 200,
+      "heading": "Home",
+      "error": ""
+    },
+    {
+      "text": "addCreate",
+      "href": "/accounting/journal-entries/create",
+      "status": 200,
+      "heading": "Home",
+      "error": ""
+    },
+    {
+      "text": "paymentsRecord installments",
+      "href": "/accounting/journal-entries/installment",
+      "status": 200,
+      "heading": "Home",
+      "error": ""
+    },
+    {
+      "text": "Estimated tax",
+      "href": "/accounting/tax-estimate",
+      "status": 200,
+      "heading": "Home",
+      "error": ""
+    },
+    {
+      "text": "public",
+      "href": "/",
+      "status": 200,
+      "heading": "Demo",
+      "error": ""
+    },
+    {
+      "text": "public",
+      "href": "/blog",
+      "status": 404,
+      "heading": "Halaman Tidak Ditemukan",
+      "error": ""
+    },
+    {
+      "text": "public",
+      "href": "/contact",
+      "status": 404,
+      "heading": "Halaman Tidak Ditemukan",
+      "error": ""
+    }
+  ],
+  "consoleErrors": [
+    {
+      "path": "/portal",
+      "kind": "console",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    },
+    {
+      "path": "/blog",
+      "kind": "console",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    },
+    {
+      "path": "/contact",
+      "kind": "console",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    }
+  ]
+}

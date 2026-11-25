@@ -16,11 +16,13 @@ use App\Services\Billing\SubscriptionService;
 use App\Services\RegionalCodeApi;
 use App\Services\TenantRegistrationService;
 use App\Tenancy\Services\PublicSiteResolver;
+use App\Tenancy\Services\TenantPurgeService;
 use App\Tenancy\Services\TenantRegistrySynchronizer;
 use App\Tenancy\Services\TenantWorkbench;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -91,7 +93,20 @@ final class TenantController
 
     public function store(StoreTenantRequest $request, TenantRegistrationService $registration, AuditLogger $audit): RedirectResponse
     {
-        $result = $registration->register($request->validated());
+        try {
+            $result = $registration->register($request->validated());
+        } catch (\Throwable $exception) {
+            report($exception);
+
+            $detail = config('app.debug')
+                ? ' Detail: '.$exception->getMessage()
+                : '';
+
+            return back()
+                ->withInput($request->except('password'))
+                ->with('error', 'Pendaftaran tenant gagal dan seluruh perubahan sudah dibatalkan.'.$detail);
+        }
+
         $tenant = $result['tenant'];
 
         $audit->record(
@@ -355,6 +370,47 @@ final class TenantController
         return back()->with(
             'success',
             "Provision dilengkapi: COA +{$coa['inserted']} (skip {$coa['skipped']}), fiscal +{$result['fiscal_created']}, akun login {$result['login_accounts']}."
+        );
+    }
+
+    /**
+     * Hapus permanen tenant beserta seluruh data platform dan shard.
+     *
+     * Konfirmasi wajib mengetik kode tenant persis, sehingga aksi destruktif
+     * tidak bisa terjadi karena salah klik (termasuk oleh agen/AI penguji).
+     */
+    public function purge(Request $request, Tenant $tenant, TenantPurgeService $purger, AuditLogger $audit): RedirectResponse
+    {
+        $data = $request->validate([
+            'confirm_code' => ['required', 'string', 'max:100'],
+        ]);
+
+        if (! hash_equals((string) $tenant->code, (string) $data['confirm_code'])) {
+            throw ValidationException::withMessages([
+                'confirm_code' => 'Ketik kode tenant persis seperti yang ditampilkan untuk mengonfirmasi penghapusan.',
+            ]);
+        }
+
+        $summary = $purger->purge($tenant);
+
+        $audit->record(
+            'tenant.purge',
+            null,
+            Tenant::class,
+            $summary['tenant_id'],
+            "Tenant [{$summary['tenant_code']}] dihapus permanen beserta seluruh data.",
+            $summary,
+        );
+
+        return to_route('admin.tenants.index')->with(
+            'success',
+            sprintf(
+                'Tenant "%s" dihapus permanen (%d baris data shard, %d tabel modul, %d baris platform).',
+                $summary['tenant_name'],
+                array_sum($summary['shard']),
+                count($summary['dropped_tables']),
+                array_sum($summary['platform']),
+            ),
         );
     }
 

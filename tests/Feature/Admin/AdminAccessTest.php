@@ -252,6 +252,14 @@ final class AdminAccessTest extends TestCase
         )->assertStatus(403);
     }
 
+    public function test_superadmin_can_load_notification_feed(): void
+    {
+        $this->actingAs($this->superadmin())
+            ->getJson('/api/notifications')
+            ->assertOk()
+            ->assertJsonStructure(['unread_count', 'items']);
+    }
+
     private function superadmin(): User
     {
         return User::query()->create([

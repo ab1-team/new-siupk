@@ -9,6 +9,7 @@ use App\Http\Requests\LoginRequest;
 use App\Models\Platform\Tenant;
 use App\Models\User;
 use App\Tenancy\Services\PlatformHostResolver;
+use App\Tenancy\Services\PublicSiteResolver;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -21,6 +22,7 @@ final class AuthController
 {
     public function __construct(
         private readonly PlatformHostResolver $platformHosts,
+        private readonly PublicSiteResolver $publicSites,
         private readonly SubscriptionGateService $subscriptionGate,
     ) {}
 
@@ -38,8 +40,16 @@ final class AuthController
             return redirect()->route('dashboard');
         }
 
+        // Domain yang bukan domain pusat dan tidak lagi dimiliki tenant aktif
+        // (mis. tenant sudah dihapus/diganti) tidak boleh menampilkan form login.
+        // Tanpa ini, domain tenant yang sudah dihapus tetap membalas HTTP 200.
+        $host = $request->getHost();
+        if (! $this->platformHosts->isPlatformHost($host) && $this->publicSites->resolve($host) === null) {
+            abort(404, 'Domain ini tidak terhubung ke tenant yang aktif.');
+        }
+
         return Inertia::render('Auth/Login', [
-            'centralLogin' => $this->platformHosts->isEnforcedPlatformHost($request->getHost()),
+            'centralLogin' => $this->platformHosts->isEnforcedPlatformHost($host),
         ]);
     }
 

@@ -59,6 +59,8 @@ const tones = {
 
 const tone = computed(() => tones[confirmState.variant] || tones.primary);
 
+const requireTextMatches = computed(() => confirmState.requireText == null || confirmState.requireTextValue === confirmState.requireText);
+
 const eyebrow = computed(() => {
     if (!confirmState.cancelLabel && confirmState.variant !== 'danger') {
         return t('Pemberitahuan');
@@ -119,6 +121,20 @@ const eyebrow = computed(() => {
                 {{ confirmState.message }}
             </p>
 
+            <label v-if="confirmState.requireText != null" class="block space-y-1.5">
+                <span class="text-xs font-semibold text-on-surface-variant">
+                    {{ confirmState.requireTextLabel || t('Ketik untuk konfirmasi') }}
+                </span>
+                <input
+                    v-model="confirmState.requireTextValue"
+                    type="text"
+                    autocomplete="off"
+                    spellcheck="false"
+                    class="w-full rounded-xl border border-outline-variant bg-surface px-3 py-2 font-mono text-sm text-primary outline-none transition focus:border-error focus:ring-2 focus:ring-error/20"
+                    :placeholder="confirmState.requireText"
+                >
+            </label>
+
             <div
                 v-if="confirmState.cancelLabel"
                 class="flex items-start gap-2.5 rounded-xl border px-3.5 py-3 text-[11px] font-medium leading-relaxed"
@@ -142,6 +158,7 @@ const eyebrow = computed(() => {
                 <AppButton
                     :variant="tone.button"
                     class="sm:min-w-32"
+                    :disabled="!requireTextMatches"
                     @click="handleConfirm"
                 >
                     {{ confirmState.confirmLabel }}

@@ -25,6 +25,16 @@ final readonly class ResolveTenant
 
     public function handle(Request $request, Closure $next): Response
     {
+        // Feed notifikasi dipasang di header semua layout, termasuk central
+        // platform yang tidak punya tenant. Di host platform, endpoint ini
+        // tidak boleh dipaksa resolve tenant (dulu 403 di /admin).
+        if (
+            $this->platformHosts->isPlatformHost($request->getHost())
+            && ($request->is('api/notifications') || $request->is('api/notifications/*'))
+        ) {
+            return $next($request);
+        }
+
         $parameter = (string) config('tenancy.route_parameter', 'tenant');
         $code = $request->route($parameter);
 

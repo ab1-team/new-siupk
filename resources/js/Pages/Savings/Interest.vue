@@ -4,7 +4,6 @@ import { Head, Link, router, useForm } from '@inertiajs/vue3';
 import AppBadge from '../../Components/AppBadge.vue';
 import AppButton from '../../Components/AppButton.vue';
 import AppCard from '../../Components/AppCard.vue';
-import AppConfirmDialog from '../../Components/AppConfirmDialog.vue';
 import AppIcon from '../../Components/AppIcon.vue';
 import AppInput from '../../Components/AppInput.vue';
 import SmartSelect from '../../Components/SmartSelect.vue';
@@ -355,7 +354,5 @@ async function voidRun(run) {
                 </div>
             </AppCard>
         </div>
-
-        <AppConfirmDialog />
     </AuthenticatedLayout>
 </template>

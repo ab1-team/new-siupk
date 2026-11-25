@@ -171,8 +171,6 @@ async function toggleStatus(user) {
                     </template>
                 </SmartDataTable>
             </AppCard>
-
-            <AppConfirmDialog />
         </div>
     </AdminLayout>
 </template>

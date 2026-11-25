@@ -17,6 +17,9 @@ const state = reactive({
     cancelLabel: 'Batal',
     variant: 'danger',
     icon: 'warning',
+    requireText: null,
+    requireTextLabel: '',
+    requireTextValue: '',
     _resolve: null,
 });
 
@@ -29,6 +32,8 @@ function confirm({
     cancelText,
     variant = 'danger',
     icon = null,
+    requireText = null,
+    requireTextLabel = '',
 } = {}) {
     return new Promise((resolve) => {
         Object.assign(state, {
@@ -39,6 +44,9 @@ function confirm({
             cancelLabel: cancelText != null ? cancelText : cancelLabel,
             variant,
             icon: icon || defaultIcon[variant] || 'help',
+            requireText: requireText != null ? String(requireText) : null,
+            requireTextLabel,
+            requireTextValue: '',
             _resolve: resolve,
         });
     });
@@ -49,7 +57,14 @@ function showAlert({ title = 'Pemberitahuan', message, confirmLabel = 'OK', vari
 }
 
 function handleConfirm() {
-    state._resolve?.(true);
+    if (state.requireText != null && state.requireTextValue !== state.requireText) {
+        return;
+    }
+
+    // Untuk dialog dengan verifikasi teks, kembalikan teks yang benar-benar
+    // diketik agar pemanggil (dan server) bisa memverifikasi ulang. Dialog
+    // biasa tetap mengembalikan boolean true.
+    state._resolve?.(state.requireText != null ? state.requireTextValue : true);
     state.open = false;
 }
 

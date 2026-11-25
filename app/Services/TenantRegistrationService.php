@@ -15,6 +15,7 @@ use App\Tenancy\Services\ShardConnectionManager;
 use App\Tenancy\Services\TenantGroupMasterDataProvisioner;
 use App\Tenancy\Services\TenantLoanProductProvisioner;
 use App\Tenancy\Services\TenantLoginAccountProvisioner;
+use App\Tenancy\Services\TenantPurgeService;
 use App\Tenancy\Services\TenantRegistrySynchronizer;
 use App\Tenancy\Services\TenantVillageProvisioner;
 use App\Tenancy\Services\TenantWorkbench;
@@ -39,6 +40,7 @@ final readonly class TenantRegistrationService
         private TenantContext $context,
         private TenantWorkbench $workbench,
         private SavingsModuleManager $savingsModules,
+        private TenantPurgeService $purger,
     ) {}
 
     /**
@@ -106,8 +108,20 @@ final readonly class TenantRegistrationService
                 'login_password' => $initialPassword,
             ];
         } catch (\Throwable $exception) {
-            $tenant->forceFill(['status' => 'provisioning_failed'])->saveQuietly();
-            throw new RuntimeException('Tenant provisioning failed.', previous: $exception);
+            // Jangan tinggalkan tenant setengah jadi: baris platform, placement,
+            // data shard, dan registry harus dibersihkan agar kode tenant bisa
+            // dipakai ulang tanpa "Duplicate entry" pada registry.
+            try {
+                $this->purger->purge($tenant);
+            } catch (\Throwable $cleanupError) {
+                report($cleanupError);
+                $tenant->forceFill(['status' => 'provisioning_failed'])->saveQuietly();
+            }
+
+            throw new RuntimeException(
+                'Tenant provisioning failed: '.($exception->getMessage() !== '' ? $exception->getMessage() : 'unknown error'),
+                previous: $exception,
+            );
         } finally {
             $this->context->clear();
             $this->connections->disconnect();

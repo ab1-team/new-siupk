@@ -47,14 +47,17 @@ function openDetail(row) {
     }
 }
 
-function remove(row) {
-    confirm({
+async function remove(row) {
+    const ok = await confirm({
         title: t('Hapus pesan?'),
         message: `Pesan dari "${row.name}" akan dihapus permanen.`,
         confirmText: t('Hapus'),
         variant: 'danger',
-        onConfirm: () => router.delete(route('website.messages.destroy', row.row_id)),
     });
+
+    if (!ok) return;
+
+    router.delete(route('website.messages.destroy', row.row_id));
 }
 
 function markRead(row) {

@@ -24,6 +24,40 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Destructive Operations
+    |--------------------------------------------------------------------------
+    |
+    | Allowlist kode tenant yang boleh dihapus lewat `tenancy:purge` tanpa
+    | `--force`. Sengaja dibatasi ke tenant demo agar agen penguji/AI tidak
+    | bisa menghapus tenant produksi karena salah perintah.
+    |
+    */
+
+    'purge_allowlist' => array_values(array_filter(array_map(
+        'trim',
+        explode(',', (string) env('TENANCY_PURGE_ALLOWLIST', 'demo')),
+    ))),
+
+    /*
+    |--------------------------------------------------------------------------
+    | Demo Tenant Reset
+    |--------------------------------------------------------------------------
+    |
+    | Nilai default untuk `php artisan tenancy:recreate-demo`, dipakai oleh
+    | pengujian manual maupun otomatis supaya hasilnya deterministik.
+    |
+    */
+
+    'demo_reset' => [
+        'name' => env('TENANCY_DEMO_NAME', 'Demo'),
+        'domain' => env('TENANCY_DEMO_DOMAIN', 'demo.siupknext.test'),
+        'district_code' => env('TENANCY_DEMO_DISTRICT_CODE', '320104'),
+        // Kosongkan untuk memakai password acak bawaan provisioning.
+        'password' => (string) env('TENANCY_DEMO_PASSWORD', 'Demo#2026!'),
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
     | Example Credential Store
     |--------------------------------------------------------------------------
     |

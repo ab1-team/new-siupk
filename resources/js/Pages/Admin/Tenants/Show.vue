@@ -5,7 +5,6 @@ import { ref } from 'vue';
 import AppBadge from '../../../Components/AppBadge.vue';
 import AppButton from '../../../Components/AppButton.vue';
 import AppCard from '../../../Components/AppCard.vue';
-import AppConfirmDialog from '../../../Components/AppConfirmDialog.vue';
 import AppIcon from '../../../Components/AppIcon.vue';
 import AppIconButton from '../../../Components/AppIconButton.vue';
 import SmartSelect from '../../../Components/SmartSelect.vue';
@@ -36,6 +35,7 @@ const subForm = useForm({
 const suspendForm = useForm({});
 const activateForm = useForm({});
 const repairForm = useForm({});
+const purgeForm = useForm({ confirm_code: '' });
 const invoiceForm = useForm({});
 
 const savings = computed(() => props.modules);
@@ -149,6 +149,35 @@ function activate() {
 
 function repair() {
     repairForm.post(`/admin/tenants/${props.tenant.row_id}/repair`, { preserveScroll: true });
+}
+
+async function purgeTenant() {
+    const typed = await confirm({
+        title: t('Hapus tenant secara permanen?'),
+        message: t('Seluruh data tenant ini akan dihapus: pengguna, invoice, data shard, dan tabel modul. Tindakan ini tidak dapat dibatalkan.'),
+        confirmLabel: t('Hapus permanen'),
+        variant: 'danger',
+        requireText: props.tenant.code,
+        requireTextLabel: t('Ketik kode tenant "{code}" untuk konfirmasi', { code: props.tenant.code }),
+    });
+
+    if (!typed) return;
+
+    // Kirim teks yang benar-benar diketik, bukan kode dari props. Server tetap
+    // memverifikasi dengan hash_equals sehingga guard tidak bisa dilewati dari UI.
+    purgeForm.confirm_code = String(typed);
+
+    if (purgeForm.confirm_code !== String(props.tenant.code)) {
+        toast.error(t('Kode konfirmasi tidak cocok. Tenant tidak dihapus.'));
+
+        return;
+    }
+
+    purgeForm.post(`/admin/tenants/${props.tenant.row_id}/purge`, {
+        onError: (errors) => {
+            toast.error(errors.confirm_code || t('Kode konfirmasi tidak cocok. Tenant tidak dihapus.'));
+        },
+    });
 }
 
 function generateInvoice() {
@@ -352,6 +381,32 @@ async function autoLogin(domain = null, userId = null) {
                 </div>
             </AppCard>
 
+            <!-- Zona berbahaya: hapus tenant -->
+            <AppCard :padded="false" class="border border-error/30">
+                <div class="flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between">
+                    <div class="flex items-start gap-3">
+                        <span class="grid size-11 shrink-0 place-items-center rounded-2xl bg-error-container/60 text-error">
+                            <AppIcon name="delete_forever" class="text-2xl" />
+                        </span>
+                        <div class="min-w-0">
+                            <h2 class="font-bold text-error">{{ t('Hapus Tenant') }}</h2>
+                            <p class="mt-1 text-sm text-on-surface-variant">
+                                {{ t('Menghapus tenant akan membuang seluruh data pengguna, invoice, data shard, dan tabel modul. Tindakan ini tidak dapat dibatalkan.') }}
+                            </p>
+                        </div>
+                    </div>
+                    <AppButton
+                        variant="danger"
+                        icon="delete_forever"
+                        class="shrink-0"
+                        :loading="purgeForm.processing"
+                        @click="purgeTenant"
+                    >
+                        {{ t('Hapus Tenant') }}
+                    </AppButton>
+                </div>
+            </AppCard>
+
             <!-- Main grid -->
             <div class="grid gap-6 lg:grid-cols-3">
                 <!-- Detail -->
@@ -540,7 +595,5 @@ async function autoLogin(domain = null, userId = null) {
                 </AppCard>
             </div>
         </div>
-
-        <AppConfirmDialog />
     </AdminLayout>
 </template>

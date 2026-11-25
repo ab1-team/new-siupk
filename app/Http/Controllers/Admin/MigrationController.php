@@ -130,8 +130,16 @@ final class MigrationController extends Controller
             $tenant = Tenant::query()->where('district_code', $legacyCode)->first();
 
             if ($tenant === null && (bool) ($validated['auto_provision'] ?? false)) {
-                $tenant = $this->autoProvisionTenant($legacyCode, (string) $legacy->nama_kec, (string) ($legacy->web_kec ?? ''));
-                $autoProvisioned = true;
+                try {
+                    $tenant = $this->autoProvisionTenant($legacyCode, (string) $legacy->nama_kec, (string) ($legacy->web_kec ?? ''));
+                    $autoProvisioned = true;
+                } catch (\Throwable $e) {
+                    report($e);
+
+                    throw ValidationException::withMessages([
+                        'auto_provision' => 'Pembuatan tenant otomatis gagal dan seluruh perubahan dibatalkan: '.$e->getMessage(),
+                    ]);
+                }
             }
 
             if ($tenant === null && isset($validated['tenant_id'])) {

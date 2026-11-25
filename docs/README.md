@@ -10,6 +10,9 @@ Dokumentasi penggunaan aplikasi untuk pengguna akhir, pengelola BUMDesma/LKD, op
 
 - [USER_GUIDE.md](USER_GUIDE.md) – **Panduan Pengguna Lengkap (User Manual)**: Mencakup seluruh 86 halaman dan fitur aplikasi (Dashboard, Master Data, Lending Lifecycle, Akuntansi & Jurnal, Inventaris, E-Budgeting, Pelaporan Keuangan & Piutang, Prosedur Periodik, Billing SaaS, WhatsApp Gateway, RBAC, Onboarding, Portal Pengawasan, Superadmin, AI Assistant, dan 36 Dokumen Cetak PDF).
 - [CUTOVER_RUNBOOK.md](CUTOVER_RUNBOOK.md) – Panduan teknis migrasi dan *cutover* data per tenant dari database legacy ke siupk Next.
+- [TESTING_SAFETY.md](TESTING_SAFETY.md) – **Wajib dibaca penguji/AI**: aturan aman, reset tenant demo, purge tenant, dan checklist verifikasi.
+- [AUDIT_TENANT_LIFECYCLE_2026-11-25.md](AUDIT_TENANT_LIFECYCLE_2026-11-25.md) — Hasil audit siklus hidup tenant (purge, rollback provisioning, domain 404) beserta risiko sisa.
+- [test-runs/2026-11-25-live-uat/report.md](test-runs/2026-11-25-live-uat/report.md) — **Laporan UAT live ber-Chrome**: sweep 77 halaman tenant, lifecycle purge → recreate, bug kode konfirmasi, dan bukti screenshot.
 - [VALIDATION.md](VALIDATION.md) – Panduan verifikasi statis, pengujian backend PHPUnit, dan pengujian frontend Playwright browser (E2E).
 
 ---

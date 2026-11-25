@@ -4,7 +4,6 @@ import { Head, Link, router, useForm } from '@inertiajs/vue3';
 import AppBadge from '../../Components/AppBadge.vue';
 import AppButton from '../../Components/AppButton.vue';
 import AppCard from '../../Components/AppCard.vue';
-import AppConfirmDialog from '../../Components/AppConfirmDialog.vue';
 import AppCurrencyInput from '../../Components/AppCurrencyInput.vue';
 import AppDatePicker from '../../Components/AppDatePicker.vue';
 import AppIcon from '../../Components/AppIcon.vue';
@@ -822,7 +821,5 @@ function typeTone(type) {
                 <AppButton variant="secondary" @click="documentModalOpen = false">{{ t('Tutup') }}</AppButton>
             </template>
         </AppModal>
-
-        <AppConfirmDialog />
     </AuthenticatedLayout>
 </template>

@@ -18,6 +18,12 @@ final readonly class EnsureSubscriptionActive
 
     public function handle(Request $request, Closure $next): Response
     {
+        // Endpoint platform (mis. feed notifikasi di central) berjalan tanpa
+        // tenant context. Jangan panggil tenant() yang melempar exception.
+        if (! $this->context->isInitialized()) {
+            return $next($request);
+        }
+
         $tenant = $this->context->tenant();
         if ($tenant === null) {
             return $next($request);

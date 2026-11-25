@@ -19,12 +19,14 @@ Request Host ──► ResolvePublicSite middleware
 - Suspended tenant → `resolveTenantSite()` return null → vendor Home (sama seperti host tidak dikenal).
 - Di test: `BuildsTenantTestDatabase` meninggalkan context ter-init di setUp; `activateTenantDomain()` = `forceFill(metadata.domains)` + `flush()` + `clearTenantTestContext()`.
 
+> Catatan skema: `tenant_registry` di shard **tidak punya** kolom `metadata` maupun `tenant_id`. Primary key-nya `id = tenants.row_id` dan isinya `code`, `name`, `status`, `synced_at`. Domain kustom hanya disimpan di `tenants.metadata.domains` pada DB **platform**.
+
 ## 2) Prasyarat
 
 | Item | Cek |
 |---|---|
 | Tenant aktif (`status=active` atau `read_only`) | `tenants.code`, `tenant_registry.status` |
-| `metadata.domains` berisi FQDN yang diminta | `SELECT metadata FROM tenant_registry WHERE code=:code` |
+| `metadata.domains` berisi FQDN yang diminta | `SELECT metadata FROM tenants WHERE code=:code` (koneksi **platform**, bukan shard) |
 | DNS sudah mengarah ke platform | `dig` / `nslookup` (lihat §3) |
 | TLS valid untuk FQDN | §4 |
 | Shard migrasi `site_settings`/`site_messages` sudah jalan | `tenancy:migrate-shards` (Fase 3: `2026_09_03_000003`) |
@@ -43,7 +45,7 @@ Contoh: platform `siupk.or.id` (A → VPS), tenant `bumdes-sukamaju.siupk.or.id`
 
 Tenant punya domain sendiri — vendor hanya mengarahkan.
 
-1. Di admin platform: set `tenant_registry.metadata.domains = ["bumdessukamaju.or.id", "www.bumdessukamaju.or.id"]` (simpan + `PublicSiteResolver::flush()`).
+1. Di admin platform: buka **Tenant → Edit**, isi daftar domain di `tenants.metadata.domains` (contoh `["bumdessukamaju.or.id", "www.bumdessukamaju.or.id"]`), simpan. Controller otomatis memanggil `PublicSiteResolver::flush()`.
 2. Instruksikan tenant untuk buat record di DNS mereka:
 
 | Tipe | Host | Target | TTL |
@@ -156,13 +158,13 @@ Durasi tipikal: DNS 5–30 menit (tergantung TTL), TLS <2 menit setelah DNS jadi
 |---|---|
 | DNS salah / belum propagasi | Tenant tetap dilayani di platform host / subdomain lama; tidak ada downtime app. Perbaiki record, tunggu TTL. |
 | TLS gagal issue | Serve HTTP 301 belum aktif — domain tetap HTTP sampai cert jadi; jangan force HSTS sebelum cert valid. |
-| Domain perlu ditarik | Hapus dari `metadata.domains`, `flush()`, cabut vhost/cert (`certbot delete --cert-name <domain>` atau hapus dari Caddy ask-allowlist). Request ke domain akan fallback ke vendor `Home` (aman, bukan 500). |
+| Domain perlu ditarik | Hapus dari `metadata.domains`, `flush()`, cabut vhost/cert (`certbot delete --cert-name <domain>` atau hapus dari Caddy ask-allowlist). Halaman publik akan fallback ke vendor `Home`, sedangkan `/login` pada domain itu membalas **404** (bukan form login tenant yang sudah tidak ada). |
 
 ## 7) Troubleshooting
 
 | Gejala | Penyebab umum | Periksa |
 |---|---|---|
-| Domain kustom masih tampil vendor `Home` | DNS belum propagasi / `metadata.domains` salah / cache 300s belum flush | `dig`, `SELECT metadata FROM tenant_registry`, `PublicSiteResolver::flush()` |
+| Domain kustom masih tampil vendor `Home` | DNS belum propagasi / `metadata.domains` salah / cache 300s belum flush | `dig`, `SELECT metadata FROM tenants WHERE code=:code` (platform), `PublicSiteResolver::flush()` |
 | `/kontak` 429 | Rate limit `throttle:10,1` di route kontak | Normal — tunggu 1 menit; bot honeypot `website` terisi juga 200 palsu (sengaja) |
 | `sitemap.xml` kosong (hanya `/`) | Tenant suspended atau tidak ada post/page published | `tenants.status`, `site_posts.status='published'` |
 | Mixed content / ikon tidak load | `APP_URL` masih `http` | Set `APP_URL=https://siupk.or.id`, `ASSET_URL` jika pakai CDN |
