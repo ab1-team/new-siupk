@@ -99,12 +99,12 @@
                         <td>4.</td>
                         <td>Jumlah Permohonan</td>
                         <td>:</td>
-                        <td>Rp {{ number_format($pinkel->proposal) }}</td>
+                        <td>Rp {{ number_format($pinkel->proposal, 0, ',', '.') }}</td>
                     </tr>
                 </table>
 
                 <div style="text-align: justify;">
-                    Dinyatakan Layak didanai sebesar Rp. {{ number_format($pinkel->alokasi) }}
+                    Dinyatakan Layak didanai sebesar Rp. {{ number_format($pinkel->alokasi, 0, ',', '.') }}
                     ({{ $keuangan->terbilang($pinkel->alokasi) }}) dan dengan
                     jadwal pencairan besok pada tanggal {{ Tanggal::tglLatin($pinkel->tgl_cair) }} bertempat di
                     {{ $tempat }}.

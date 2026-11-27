@@ -132,7 +132,7 @@
         <b class="centered-text"> PASAL 1 </b>
         <ol class="centered-text">
             <li> <b> Pihak Pertama </b> dengan ini setuju memberikan kredit kepada <b> Pihak Kedua </b> uang sebesar <strong> Rp.
-                {{ number_format($pinkel->alokasi) }}</strong> (<strong>{{ $keuangan->terbilang($pinkel->alokasi) }}</strong> Rupiah) Yaitu
+                {{ number_format($pinkel->alokasi, 0, ',', '.') }}</strong> (<strong>{{ $keuangan->terbilang($pinkel->alokasi) }}</strong> Rupiah) Yaitu
                 jumlah
                 yang telah diputuskan dalam Rekomendasi rapat <b> Tim Pendanaan </b> mendasar pada surat Rekomendasi dari
                 <b> Team Verifikasi </b> dan <strong>{{ $kec->nama_lembaga_sort }}</strong>, berdasarkan permohonan dari <b> Pihak Kedua </b> yang
@@ -140,7 +140,7 @@
                 <strong>{{ Tanggal::tglLatin($pinkel->tgl_proposal) }}</strong>.
             </li>
             <li> <b> Pihak Pertama </b> telah menyerahkan uang kepada Pihak Kedua sebagai pinjaman sebesar<strong> Rp.
-                {{ number_format($pinkel->alokasi) }}</strong> (<strong>{{ $keuangan->terbilang($pinkel->alokasi) }}</strong> Rupiah) tersebut secara tunai dan sekaligus kepada  <b> Pihak Kedua </b>  pada saat perjanjian ini dibuat dan ditanda tangani, sekaligus membuat dan/atau menandatangani bukti penerimaan uang (kwitansi) yang sah.
+                {{ number_format($pinkel->alokasi, 0, ',', '.') }}</strong> (<strong>{{ $keuangan->terbilang($pinkel->alokasi) }}</strong> Rupiah) tersebut secara tunai dan sekaligus kepada  <b> Pihak Kedua </b>  pada saat perjanjian ini dibuat dan ditanda tangani, sekaligus membuat dan/atau menandatangani bukti penerimaan uang (kwitansi) yang sah.
             </li>
             <li>
                 Selanjutnya <b> Pihak Kedua </b>  mengaku telah menerima uang dalam jumlah sebagaimana yang diterangkan pada ayat 1 dan 2 diatas, yang berlaku sebagai Surat Pengakuan Utang secara perseorangan dan menjadi bagian yang tidak terpisahkan dari Surat Perjanjian Kredit (SPK) ini.
@@ -155,7 +155,7 @@
             <ol class="centered-text">
                 <li>Sejumlah utang dimaksud dalam Pasal 1 wajib dibayar lunas dalam jangka waktu  <strong>{{ $pinkel->jangka }} bulan</strong> ditambah jasa yang dihitung secara Flat sebesar<strong>{{ $pinkel->pros_jasa / $pinkel->jangka }} %</strong>  dari pokok utang oleh <b> Pihak Kedua </b> dengan sistim angsuran Pokok dibayar <strong>{{$pinkel->sis_pokok->deskripsi_sistem}}</strong> dan Jasa dibayar <strong>{{$pinkel->sis_jasa->deskripsi_sistem}}</strong>.
                 </li>
-                <li> <b> Pihak Kedua </b> wajib membayar angsuran sebagaimana Pasal 2 Ayat 1 dengan jumlah angsuran <strong>Rp. {{ number_format($pinkel->alokasi) }} ({{ $keuangan->terbilang($pinkel->alokasi) }} Rupiah)</strong> untuk angsuran Pokok ditambah Rp. <strong>{{ number_format($pinkel->alokasi * ($pinkel->pros_jasa  / 100)) }}
+                <li> <b> Pihak Kedua </b> wajib membayar angsuran sebagaimana Pasal 2 Ayat 1 dengan jumlah angsuran <strong>Rp. {{ number_format($pinkel->alokasi, 0, ',', '.') }} ({{ $keuangan->terbilang($pinkel->alokasi) }} Rupiah)</strong> untuk angsuran Pokok ditambah Rp. <strong>{{ number_format($pinkel->alokasi * ($pinkel->pros_jasa  / 100), 0, ',', '.') }}
                     ({{ $keuangan->terbilang($pinkel->alokasi * ($pinkel->pros_jasa  / 100)) }} Rupiah)</strong> setiap bulan, selama  <strong>{{ $pinkel->jangka }} bulan</strong>, yang dimulai pada hari <strong>{{ Tanggal::namaHari($pinkel->tgl_cair) }}</strong>,
                 <strong>{{ \Carbon\Carbon::parse($pinkel->anggota->tgl_cair)->translatedFormat('d F Y') }}</strong> dan sampai target pelunasan, sebagaimana jadwal angsuran terlampir yang menjadibagian tidak terpisahkan dari Surat Perjanjian Kredit (SPK) ini.
                 </li>

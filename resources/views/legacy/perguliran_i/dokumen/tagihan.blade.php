@@ -100,7 +100,7 @@
                         <td width="140">Alokasi Pinjaman</td>
                         <td width="5">:</td>
                         <td>
-                            <b>Rp. {{ number_format($pinkel->alokasi) }}</b>
+                            <b>Rp. {{ number_format($pinkel->alokasi, 0, ',', '.') }}</b>
                         </td>
                     </tr>
                     <tr>
@@ -150,7 +150,7 @@
                         <td width="140">Tunggakan Pokok</td>
                         <td width="5">:</td>
                         <td>
-                            <b>Rp. {{ number_format($tunggakan_pokok) }}</b>
+                            <b>Rp. {{ number_format($tunggakan_pokok, 0, ',', '.') }}</b>
                         </td>
                     </tr>
                     <tr>
@@ -158,7 +158,7 @@
                         <td>Tunggakan Jasa</td>
                         <td>:</td>
                         <td>
-                            <b>Rp. {{ number_format($tunggakan_jasa) }}</b>
+                            <b>Rp. {{ number_format($tunggakan_jasa, 0, ',', '.') }}</b>
                         </td>
                     </tr>
                     <tr>
@@ -166,7 +166,7 @@
                         <td><b>Total Tunggakan (Pokok+jasa)</b></td>
                         <td>:</td>
                         <td>
-                            <b>Rp. {{ number_format($tunggakan_pokok + $tunggakan_jasa) }}</b>
+                            <b>Rp. {{ number_format($tunggakan_pokok + $tunggakan_jasa, 0, ',', '.') }}</b>
                         </td>
                     </tr>
                 </table>

@@ -91,7 +91,7 @@
             <td colspan="4" align="justify">
                 <p>
                     Menerangkan dengan sebenarnya, bahwa saya mengetahui dan menyetujui pinjaman sebesar Rp.
-                    {{ number_format($pinkel->alokasi) }} ({{ $keuangan->terbilang($pinkel->alokasi) }} Rupiah) yang akan
+                    {{ number_format($pinkel->alokasi, 0, ',', '.') }} ({{ $keuangan->terbilang($pinkel->alokasi) }} Rupiah) yang akan
                     diajukan kepada {{ $kec->nama_lembaga_sort }} Sebagai salah satu syarat
                     pengajuan pinjaman.
                 </p>

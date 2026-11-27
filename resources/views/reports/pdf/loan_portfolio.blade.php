@@ -117,8 +117,8 @@
 
 <table border="0" width="100%" cellspacing="0" cellpadding="0" style="font-size: 11px;">
     <tr style="background: rgb(74, 74, 74); font-weight: bold; color: #fff;">
-        <td height="20">ID</td>
-        <td>Kelompok</td>
+        <td height="20">No. Pinjaman</td>
+        <td>Peminjam</td>
         <td>Produk</td>
         <td>Cair</td>
         <td align="right">Alokasi</td>
@@ -134,8 +134,8 @@
         </tr>
         @foreach($section['rows'] as $row)
             <tr style="background: {{ $loop->iteration % 2 == 1 ? 'rgb(230, 230, 230)' : 'rgba(255, 255, 255)' }};">
-                <td>{{ $row['id'] }}</td>
-                <td>{{ $row['group_name'] }}</td>
+                <td>{{ $row['loan_number'] ?? $row['id'] }}</td>
+                <td>{{ $row['borrower_name'] ?? $row['group_name'] }}</td>
                 <td>{{ $row['product_code'] }}</td>
                 <td>{{ $row['disbursed_at'] ? \Carbon\CarbonImmutable::parse($row['disbursed_at'])->format('d/m/Y') : '—' }}</td>
                 <td align="right">

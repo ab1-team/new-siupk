@@ -105,7 +105,7 @@
             <td>Alokasi Pinjaman</td>
             <td align="center">:</td>
             <td>
-                <b>Rp. {{ number_format($pinkel->alokasi) }},-</b>
+                <b>Rp. {{ number_format($pinkel->alokasi, 0, ',', '.') }},-</b>
             </td>
         </tr>
         <tr>

@@ -101,7 +101,7 @@
                         <td>Jumlah Plafon Kredit</td>
                         <td align="center"width="5%">:</td>
                         <td>
-                            Rp. {{ number_format($pinkel->alokasi) }}
+                            Rp. {{ number_format($pinkel->alokasi, 0, ',', '.') }}
                         </td>
                     </tr>
                     <tr>
@@ -109,7 +109,7 @@
                         <td>Jangka Waktu Kredit</td>
                         <td align="center"width="5%">:</td>
                         <td>
-                            {{ number_format($pinkel->jangka) }} bulan
+                            {{ number_format($pinkel->jangka, 0, ',', '.') }} bulan
                         </td>
                     </tr>
                     <tr>

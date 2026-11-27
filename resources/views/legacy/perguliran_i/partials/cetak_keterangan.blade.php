@@ -66,7 +66,7 @@
                         <td>Nama Pemanfaat</td>
                         <td>: {{ $perguliran_i->anggota->namadepan }}</td>
                         <td>Alokasi</td>
-                        <td>{{ number_format($perguliran_i->alokasi) }}</td>
+                        <td>{{ number_format($perguliran_i->alokasi, 0, ',', '.') }}</td>
                     </tr>
                     <tr>
                         <td>Desa</td>
@@ -96,16 +96,16 @@
                     <tbody>
                         <tr>
                             <td>Pokok</td>
-                            <td>{{ number_format($ra->target_pokok) }}</td>
-                            <td>{{ number_format($real->sum_pokok) }}</td>
-                            <td>{{ number_format($saldo_pokok) }}</td>
+                            <td>{{ number_format($ra->target_pokok, 0, ',', '.') }}</td>
+                            <td>{{ number_format($real->sum_pokok, 0, ',', '.') }}</td>
+                            <td>{{ number_format($saldo_pokok, 0, ',', '.') }}</td>
                             <td>{{ $keterangan1 }}</td>
                         </tr>
                         <tr>
                             <td>Jasa</td>
-                            <td>{{ number_format($ra->target_jasa) }}</td>
-                            <td>{{ number_format($real->sum_jasa) }}</td>
-                            <td>{{ number_format($saldo_jasa) }}</td>
+                            <td>{{ number_format($ra->target_jasa, 0, ',', '.') }}</td>
+                            <td>{{ number_format($real->sum_jasa, 0, ',', '.') }}</td>
+                            <td>{{ number_format($saldo_jasa, 0, ',', '.') }}</td>
                             <td>{{ $keterangan2 }}</td>
                         </tr>
                     </tbody>

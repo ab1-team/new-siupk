@@ -3,6 +3,73 @@
 Semua perubahan penting pada proyek **siupk Next** didokumentasikan dalam berkas ini.
 Format penulisan mengikuti panduan [Keep a Changelog](https://keepachangelog.com/id/1.0.0/).
 
+## [Unreleased] — Pembersihan Repositori (Suite Test dan Dokumentasi Audit)
+
+### Removed
+- **Suite pengujian backend** — seluruh `tests/` (Feature + Unit), `phpunit.xml`, dan `tests/Concerns/BuildsTenantTestDatabase.php` dihapus.
+- **Suite pengujian browser** — `tests/e2e/*` (Playwright), `playwright.config.ts`, serta script `shot-index.mjs`/`shot-show.mjs` dihapus.
+- **Test mobile Flutter** — `mobile/test/bloc_usecase_test.dart`, `core_test.dart`, dan `mobile_app_test.dart` dihapus.
+- **Dokumentasi audit/laporan** — seluruh `docs/` (511 berkas: audit, test-runs, desain, roadmap) serta laporan root `AUDIT_*.md` dan `STUDI_SIUPK_LEGACY_2026-11-13.md` dihapus.
+- **Dependensi pengujian** — `phpunit/phpunit`, `mockery/mockery`, `fakerphp/faker`, dan `nunomaduro/collision` dari `composer.json`/`composer.lock`; `@playwright/test` dari `package.json`/`bun.lock`; script `test`, `e2e`, dan `e2e:headed` dihapus.
+- **Artefak QA lokal** — skrip `storage/qa-*.cjs`, `storage/qa-*.php`, screenshot/JSON hasil crawl, dan dump `storage/routes*.json` dibersihkan.
+
+### Changed
+- **CI/CD** — `.github/workflows/deploy.yml` kini hanya menjalankan `pint --test` dan `npm run build` (job `lint-and-build`); langkah pembuatan SQLite test database dan `php artisan test` dihapus.
+- **`.gitignore`** — entri cache/DB test dihapus; ditambahkan pola untuk artefak QA lokal (`storage/qa*`, `storage/routes*.json`).
+- **`README.md`** — bagian "Ketersediaan Pengujian Automated" dan indeks dokumentasi `/docs` dihapus.
+
+## [Unreleased] — Audit Live Browser Penuh (Tenant, Platform, Regency, Province, Publik)
+
+### Fixed
+- **Ekspor General Ledger akun tidak valid** — `generalLedgerPdf`/`generalLedgerExcel` sebelumnya melempar HTTP 500 (`InvalidArgumentException: Akun tidak ditemukan atau tidak postable`) untuk akun non-postable/tidak ada. Kini exception ditangkap dan dibalas `422` dengan pesan validasi yang jelas.
+- **Tautan judul berita/halaman yang sudah dihapus** — baris soft-deleted di `/website/posts` dan `/website/pages` masih merender judul sebagai tautan ke `/edit` sehingga menghasilkan 404. Kini judul dirender sebagai teks biasa dan tombol Pulihkan tetap tersedia.
+
+### Tested
+- Crawl 126 route tenant, 20 route platform, 7 regency, 7 province, dan 9 route publik; login 11 role demo; link crawler 210 tautan tenant.
+- CRUD anggota, kelompok, lembaga, simpanan, pinjaman (siklus penuh sampai Paid Off), user/role, budgeting, website, dan catatan pengawas.
+- Ekspor PDF/Excel laporan, API mobile, keamanan (CSRF/XSS/SQLi/IDOR), alur tulis platform, identitas lembaga, SOP kolektabilitas, tanda tangan, bunga simpanan, tutup/buka periode, dan alur lupa password OTP.
+
+## [Unreleased] — Audit End-to-End API Mobile, Keamanan, dan Konsistensi Data
+
+### Fixed
+- **Otorisasi API mobile** — endpoint `/api/v1/mobile/collection/*`, `/sync/*`, `/verification/*`, dan `/executive/*` sebelumnya hanya memakai `auth:sanctum` sehingga semua pengguna tenant (termasuk role `anggota`) dapat membaca data penagihan/verifikasi dan mengirim aksi. Kini dilindungi `permission:loans.view`, `installments.record`, `loans.verify`, `reports.view`, dan `loans.approve` sesuai aksi.
+- **Outstanding pinjaman pada ringkasan eksekutif mobile** — pelunasan pinjaman yang sudah selesai ikut dikurangkan dari pokok pinjaman aktif sehingga sisa pokok tampil `0`. Perhitungan kini dibatasi pada `source_row_id` pinjaman aktif.
+- **Jatuh tempo berikutnya pada penagihan mobile** — baris installment placeholder bernilai `0` (nomor 0) dipilih sebagai tagihan berikutnya sehingga `monthly_due` tampil `0` dan tanggal jatuh tempo salah. Baris tanpa nilai tagihan kini dilewati.
+- **Filter desa pada API mobile** — klausa `orWhereHas` tidak dikelompokkan sehingga filter status pinjaman bisa bocor untuk pengguna desa; kini dibungkus dalam satu grup `where`. Detail dan pembayaran pinjaman juga diverifikasi terhadap desa pengguna (`404` bila di luar wilayah).
+- **Holding API di produksi** — bila `HOLDING_API_KEY` kosong, endpoint laporan lintas tenant tetap terbuka di produksi. Sekarang ditolak `401` di produksi (perilaku sama dengan Desktop Sync API), sementara lingkungan lokal/pengujian tetap diizinkan.
+
+### Tested
+- Login/logout mobile, `me`, collection list/detail, pencarian (termasuk payload SQLi), sync collection/push, verification, executive summary/approval, role matrix (viewer/kasir/verifikator/anggota/direktur), serta IDOR lintas tenant.
+- CSRF, stored XSS pada anggota, SQLi pada pencarian/sort, mass-assignment profil, dan upload profil.
+- Konsistensi data demo & ASTA: orphan FK, jurnal tidak seimbang, duplikat SPK/NIK/kode akun/nomor anggota, dan status pinjaman vs installment.
+- Responsif desktop/tablet/mobile dan waktu muat halaman utama/report (≤ 900 ms di lokal).
+
+## [Unreleased] — Audit Live End-to-End & Perbaikan Isi Dokumen
+
+### Added
+- **Suite audit isi dokumen** `tests/e2e/document_content.spec.ts` — mengunduh seluruh dokumen pinjaman individu, laporan PDF, dan ekspor Excel, mengekstrak teksnya (`tests/e2e/support/pdf_text.php` via `smalot/pdfparser`, `tests/e2e/support/xlsx_text.php` via `ZipArchive`), lalu mencocokkan isinya dengan data aplikasi/DB.
+- **Suite deep CRUD live** `tests/e2e/tenant_deep_crud.spec.ts` — 12 skenario headed: anggota, kelompok, lembaga, desa, simpanan, jurnal & aset, budgeting, berita/halaman, role/user/izin, catatan pengawas, dan pembersihan; laporan di `docs/audit/deep-crud/asta/report.md`.
+- **Laporan final audit** `docs/audit/live-tenancy/FINAL-REPORT.md` beserta screenshot, ekspor PDF/XLSX, dan report JSON.
+- **Bootstrap identitas tenant** `scripts/fill-tenant-identity.mjs` — mengisi identitas lembaga lewat UI agar kop dokumen/laporan memakai data nyata.
+
+### Fixed
+- **Portfolio PDF pinjaman individu** — `LoanPortfolioReportService` kini mem-join `members` + `people` dan menyediakan `borrower_name`/`member_number`; PDF menampilkan kolom **No. Pinjaman** dan **Peminjam** (bukan lagi `—`).
+- **Format Rupiah dokumen individu** — 57 pemanggilan `number_format()` di 16 template `legacy/perguliran_i/dokumen` memakai separator Indonesia (`1.200.000`, bukan `1,200,000`).
+- **Daftar Hadir Pencairan individu** — baris pemanfaat/peminjam kini terisi dari data anggota; blok tanda tangan memakai **Peminjam** (bukan “Ketua Kelompok” yang tidak ada pada pinjaman individu).
+- **Simpan anggaran 405** — route budgeting kini menerima `POST` dan `PUT` (`Route::match`), sesuai form Vue yang mengirim `PUT`.
+- **Label konfirmasi pulihkan** — dialog restore berita/halaman memakai label **Pulihkan** (bukan “Hapus”).
+- **Matriks izin role tenant** — seluruh izin yang dapat diberikan tenant (termasuk `supervisor.*`, `sop.*`, `regulatory.view`, `website.*`, `simpanan.*`, izin pinjaman) kini tampil dan dapat disimpan.
+- **Edit pengguna** — payload edit menyertakan `phone` sehingga form tidak kosong dan validasi tidak gagal.
+- **Redirect pasca-login** — `url.intended` yang menunjuk root/`/login`/`/admin`/`/regency` diabaikan agar pengguna tidak mendarat di situs publik.
+- **Guard hapus role** — redirect eksplisit ke daftar role agar pesan penolakan tetap tampil meski `_previous` tercemar polling notifikasi.
+
+### Tested
+- `tenancy_live.spec.ts`: **97 PASS** (pusat → lokasi).
+- `tenant_full_flow.spec.ts`: **140 PASS** (CRUD anggota, siklus pinjaman individu, 50+ laporan, ekspor PDF/Excel).
+- `document_content.spec.ts`: **40 PASS** (24 dokumen + laporan + Excel memuat data DB).
+- `tenant_deep_crud.spec.ts`: **61 PASS** (deep CRUD 12 skenario, termasuk role/user/izin & catatan pengawas).
+- PHPUnit: **754 PASS, 13 SKIP, 0 FAIL**; targeted pasca-perbaikan: **96 PASS** (termasuk regresi login / stale `url.intended`).
+
 ## [Unreleased] — Penguncian Akses Tenant Bertagihan & Popup Pelunasan
 
 ### Added

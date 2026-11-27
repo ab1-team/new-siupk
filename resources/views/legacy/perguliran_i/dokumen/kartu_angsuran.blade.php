@@ -132,7 +132,7 @@
                     }
                 @endphp
 
-                <td>{{ number_format($jumlah_angsuran) }} /
+                <td>{{ number_format($jumlah_angsuran, 0, ',', '.') }} /
                     {{ $nia->sis_pokok->nama_sistem }}</td>
             </tr>
             <tr>
@@ -146,7 +146,7 @@
             <tr>
                 <td>Alokasi</td>
                 <td align="center">:</td>
-                <td>{{ number_format($nia->alokasi) }}</td>
+                <td>{{ number_format($nia->alokasi, 0, ',', '.') }}</td>
                 <td>Jasa</td>
                 <td align="center">:</td>
                 <td>{{ $nia->pros_jasa / $nia->jangka . '%' }}</td>
@@ -203,10 +203,10 @@
                         {{ Tanggal::tglIndo($nia->rencana[$i]->jatuh_tempo) }}
                     </td>
                     <td class="l {{ $j == $baris_angsuran ? 'b' : '' }}" align="right">
-                        {{ number_format($nia->rencana[$i]->wajib_pokok) }}
+                        {{ number_format($nia->rencana[$i]->wajib_pokok, 0, ',', '.') }}
                     </td>
                     <td class="l {{ $j == $baris_angsuran ? 'b' : '' }} r" align="right">
-                        {{ number_format($nia->rencana[$i]->wajib_jasa) }}
+                        {{ number_format($nia->rencana[$i]->wajib_jasa, 0, ',', '.') }}
                     </td>
 
                     <td>&nbsp;</td>
@@ -219,10 +219,10 @@
                             {{ Tanggal::tglIndo($nia->rencana[$i + $baris_angsuran]->jatuh_tempo) }}
                         </td>
                         <td class="l {{ $j == $baris_angsuran ? 'b' : '' }}" align="right">
-                            {{ number_format($nia->rencana[$i + $baris_angsuran]->wajib_pokok) }}
+                            {{ number_format($nia->rencana[$i + $baris_angsuran]->wajib_pokok, 0, ',', '.') }}
                         </td>
                         <td class="l {{ $j == $baris_angsuran ? 'b' : '' }} r" align="right">
-                            {{ number_format($nia->rencana[$i + $baris_angsuran]->wajib_jasa) }}
+                            {{ number_format($nia->rencana[$i + $baris_angsuran]->wajib_jasa, 0, ',', '.') }}
                         </td>
                     @else
                         <td class="l {{ $j == $baris_angsuran ? 'b' : '' }}" align="center">
@@ -280,17 +280,17 @@
                     <td class="l {{ $b }}" align="center">{{ $nomor }}</td>
                     <td class="l {{ $b }}" align="center">{{ Tanggal::tglIndo($real->tgl_transaksi) }}
                     </td>
-                    <td class="l {{ $b }}" align="right">{{ number_format($real->realisasi_pokok) }}
+                    <td class="l {{ $b }}" align="right">{{ number_format($real->realisasi_pokok, 0, ',', '.') }}
                     </td>
                     <td class="l {{ $b }}" align="right">
-                        {{ number_format($real->tunggakan_pokok < 0 ? 0 : $real->tunggakan_pokok) }}
+                        {{ number_format($real->tunggakan_pokok < 0 ? 0 : $real->tunggakan_pokok, 0, ',', '.') }}
                     </td>
-                    <td class="l {{ $b }}" align="right">{{ number_format($real->realisasi_jasa) }}</td>
+                    <td class="l {{ $b }}" align="right">{{ number_format($real->realisasi_jasa, 0, ',', '.') }}</td>
                     <td class="l {{ $b }}" align="right">
-                        {{ number_format($real->tunggakan_jasa < 0 ? 0 : $real->tunggakan_jasa) }}
+                        {{ number_format($real->tunggakan_jasa < 0 ? 0 : $real->tunggakan_jasa, 0, ',', '.') }}
                     </td>
-                    <td class="l {{ $b }}" align="right">{{ number_format($real->saldo_pokok) }}</td>
-                    <td class="l {{ $b }}" align="right">{{ number_format($real->saldo_jasa) }}</td>
+                    <td class="l {{ $b }}" align="right">{{ number_format($real->saldo_pokok, 0, ',', '.') }}</td>
+                    <td class="l {{ $b }}" align="right">{{ number_format($real->saldo_jasa, 0, ',', '.') }}</td>
                     <td class="l {{ $b }} r" align="center">{{ $real->id }}</td>
                 </tr>
             @endforeach

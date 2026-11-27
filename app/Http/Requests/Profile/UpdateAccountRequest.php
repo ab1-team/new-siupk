@@ -24,7 +24,8 @@ final class UpdateAccountRequest extends FormRequest
                 'required',
                 'string',
                 'max:100',
-                'alpha_dash',
+                // Legacy accounts may contain dots (e.g. demo.admin), so allow them here.
+                'regex:/^[A-Za-z0-9._-]+$/',
                 Rule::unique('users', 'username')->ignore($userId, 'row_id'),
             ],
             'password' => ['nullable', 'confirmed', Password::defaults()],

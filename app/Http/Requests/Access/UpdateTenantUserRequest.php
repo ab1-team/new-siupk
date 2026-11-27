@@ -23,7 +23,8 @@ final class UpdateTenantUserRequest extends FormRequest
 
         return [
             'name' => ['required', 'string', 'max:150'],
-            'username' => ['required', 'string', 'max:80', 'alpha_dash', Rule::unique(User::class, 'username')->ignore($targetId, 'row_id')],
+            // Legacy accounts may contain dots (e.g. demo.admin), so allow them when editing.
+            'username' => ['required', 'string', 'max:80', 'regex:/^[A-Za-z0-9._-]+$/', Rule::unique(User::class, 'username')->ignore($targetId, 'row_id')],
             'email' => ['nullable', 'email', 'max:150', Rule::unique(User::class, 'email')->ignore($targetId, 'row_id')],
             'phone' => ['required', 'string', 'max:20', 'regex:/^(?:\+?62|0)8\d{7,12}$/', Rule::unique(User::class, 'phone')->ignore($targetId, 'row_id')],
             'password' => ['nullable', 'string', 'confirmed', Password::defaults()],

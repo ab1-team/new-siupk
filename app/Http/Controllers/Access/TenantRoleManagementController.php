@@ -133,12 +133,12 @@ final class TenantRoleManagementController
         $this->assertBelongs($role);
 
         if ($role->is_system || $role->code === 'admin') {
-            return back()->with('error', 'Role bawaan sistem tidak dapat dihapus.');
+            return to_route('access.roles.index')->with('error', 'Role bawaan sistem tidak dapat dihapus.');
         }
 
         $userCount = UserRole::query()->where('role_row_id', (int) $role->row_id)->count();
         if ($userCount > 0) {
-            return back()->with('error', "Role ini sedang digunakan oleh {$userCount} pengguna dan tidak dapat dihapus.");
+            return to_route('access.roles.index')->with('error', "Role ini sedang digunakan oleh {$userCount} pengguna dan tidak dapat dihapus.");
         }
 
         $role->delete();
@@ -200,6 +200,19 @@ final class TenantRoleManagementController
                     ['key' => 'loans.approve', 'label' => 'Penetapan Alokasi', 'description' => 'Menetapkan persetujuan alokasi pinjaman'],
                     ['key' => 'loans.disburse', 'label' => 'Pencairan Pinjaman', 'description' => 'Mencatat pencairan dana pinjaman ke kelompok'],
                     ['key' => 'loans.manage', 'label' => 'Kelola & Reschedule', 'description' => 'Edit proposal, reschedule, dan penghapusan piutang'],
+                    ['key' => 'loans.write_off', 'label' => 'Penghapusan Piutang', 'description' => 'Menghapus piutang pinjaman yang tidak tertagih'],
+                    ['key' => 'loans.reschedule', 'label' => 'Reschedule Pinjaman', 'description' => 'Mengubah jadwal angsuran pinjaman'],
+                    ['key' => 'loans.reschedule_director', 'label' => 'Setujui Reschedule', 'description' => 'Menyetujui permintaan reschedule pinjaman'],
+                    ['key' => 'loans.complete_director', 'label' => 'Setujui Pelunasan', 'description' => 'Menyetujui pelunasan pinjaman dipercepat'],
+                ],
+            ],
+            [
+                'category' => 'savings',
+                'label' => 'Simpanan',
+                'icon' => 'savings',
+                'permissions' => [
+                    ['key' => 'simpanan.view', 'label' => 'Lihat Simpanan', 'description' => 'Melihat rekening, mutasi, dan laporan simpanan'],
+                    ['key' => 'simpanan.manage', 'label' => 'Kelola Simpanan', 'description' => 'Membuka rekening, transaksi, bunga, dan tutup rekening'],
                 ],
             ],
             [
@@ -217,6 +230,27 @@ final class TenantRoleManagementController
                     ['key' => 'reports.view', 'label' => 'Lihat Laporan Keuangan', 'description' => 'Melihat dan cetak neraca, laba rugi, arus kas, dll.'],
                     ['key' => 'reports.manage', 'label' => 'Kelola CALK', 'description' => 'Mengisi catatan atas laporan keuangan (CALK)'],
                     ['key' => 'tax.view', 'label' => 'Taksiran Pajak', 'description' => 'Melihat perhitungan taksiran pajak'],
+                ],
+            ],
+            [
+                'category' => 'supervision',
+                'label' => 'Pengawasan & Kepatuhan',
+                'icon' => 'fact_check',
+                'permissions' => [
+                    ['key' => 'supervisor.notes', 'label' => 'Catatan Pengawas', 'description' => 'Membuat dan membaca catatan pengawasan internal'],
+                    ['key' => 'supervisor.manage', 'label' => 'Kelola Pengawasan', 'description' => 'Menindaklanjuti dan menutup temuan pengawasan'],
+                    ['key' => 'sop.view', 'label' => 'Lihat SOP Lembaga', 'description' => 'Melihat SOP, kolektabilitas, dan pedoman internal'],
+                    ['key' => 'sop.manage', 'label' => 'Kelola SOP Lembaga', 'description' => 'Mengubah SOP dan parameter kolektabilitas'],
+                    ['key' => 'regulatory.view', 'label' => 'Lihat Laporan OJK', 'description' => 'Melihat dan mencetak laporan kepatuhan OJK'],
+                ],
+            ],
+            [
+                'category' => 'website',
+                'label' => 'Website Publik',
+                'icon' => 'public',
+                'permissions' => [
+                    ['key' => 'website.view', 'label' => 'Lihat Website', 'description' => 'Melihat berita, halaman, pengaturan, dan pesan situs'],
+                    ['key' => 'website.manage', 'label' => 'Kelola Website', 'description' => 'Tambah, ubah, hapus, dan pulihkan konten website'],
                 ],
             ],
             [

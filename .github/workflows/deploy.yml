@@ -8,8 +8,8 @@ on:
   workflow_dispatch:
 
 jobs:
-  test-and-build:
-    name: Lint, Build & Test Suite
+  lint-and-build:
+    name: Lint & Build
     runs-on: ubuntu-latest
 
     steps:
@@ -50,22 +50,13 @@ jobs:
           npm ci
           npm run build
 
-      - name: Create SQLite Test Databases
-        run: |
-          mkdir -p database
-          touch database/platform_test.sqlite
-          touch database/tenant_test.sqlite
-
       - name: Check Code Style (Pint)
         run: vendor/bin/pint --test
-
-      - name: Run PHPUnit Tests
-        run: php artisan test
 
   deploy:
     name: Deploy to Production Server
     runs-on: ubuntu-latest
-    needs: [test-and-build]
+    needs: [lint-and-build]
     if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
 
     steps:

@@ -858,11 +858,8 @@ Route::middleware(['auth', 'tenant', 'menu.access', 'subscription.active'])->gro
         Route::get('/loans/{loan}/member-options', [JournalEntryController::class, 'groupMemberOptions'])->name('loans.member-options');
 
         Route::get('/chart-of-accounts', [ChartOfAccountsController::class, 'index'])->name('chart-of-accounts.index');
+        // Bagan akun bersifat baca-saja di tenant; mutasi COA dilakukan di pusat.
         Route::get('/accounts', [ChartOfAccountsController::class, 'index'])->name('accounts.index');
-        Route::get('/accounts/create', [ChartOfAccountsController::class, 'create'])->name('accounts.create');
-        Route::post('/accounts', [ChartOfAccountsController::class, 'store'])->name('accounts.store');
-        Route::get('/accounts/{account}/edit', [ChartOfAccountsController::class, 'edit'])->name('accounts.edit');
-        Route::put('/accounts/{account}', [ChartOfAccountsController::class, 'update'])->name('accounts.update');
 
         // Assets
         Route::get('/assets', [AssetController::class, 'index'])->name('assets.index');
@@ -960,7 +957,9 @@ Route::middleware(['auth', 'tenant', 'menu.access', 'subscription.active'])->gro
     // Budgeting
     Route::prefix('budgeting')->name('budgeting.')->group(function (): void {
         Route::get('/', [BudgetController::class, 'index'])->name('index');
-        Route::post('/{year}/{month}', [BudgetController::class, 'save'])
+        // Form Inertia memakai `form.put` untuk menyimpan sheet; POST tetap
+        // didukung untuk kompatibilitas klien lama.
+        Route::match(['post', 'put'], '/{year}/{month}', [BudgetController::class, 'save'])
             ->whereNumber(['year', 'month'])
             ->name('save');
         Route::post('/{year}/{month}/copy-previous', [BudgetController::class, 'copyPrevious'])
@@ -977,21 +976,34 @@ Route::middleware(['auth', 'tenant', 'menu.access', 'subscription.active'])->gro
     // Access Management (RBAC: Users & Roles)
     Route::prefix('access')->name('access.')->group(function (): void {
         // Users
-        Route::get('/users', [TenantUserManagementController::class, 'index'])->name('users.index');
-        Route::get('/users/create', [TenantUserManagementController::class, 'create'])->name('users.create');
-        Route::post('/users', [TenantUserManagementController::class, 'store'])->name('users.store');
-        Route::get('/users/{user}/edit', [TenantUserManagementController::class, 'edit'])->name('users.edit');
-        Route::put('/users/{user}', [TenantUserManagementController::class, 'update'])->name('users.update');
-        Route::post('/users/{user}/reset-password', [TenantUserManagementController::class, 'resetPassword'])->name('users.reset-password');
-        Route::delete('/users/{user}', [TenantUserManagementController::class, 'destroy'])->name('users.destroy');
+        Route::get('/users', [TenantUserManagementController::class, 'index'])
+            ->middleware('permission:users.view')->name('users.index');
+        Route::get('/users/create', [TenantUserManagementController::class, 'create'])
+            ->middleware('permission:users.manage')->name('users.create');
+        Route::post('/users', [TenantUserManagementController::class, 'store'])
+            ->middleware('permission:users.manage')->name('users.store');
+        Route::get('/users/{user}/edit', [TenantUserManagementController::class, 'edit'])
+            ->middleware('permission:users.manage')->name('users.edit');
+        Route::put('/users/{user}', [TenantUserManagementController::class, 'update'])
+            ->middleware('permission:users.manage')->name('users.update');
+        Route::post('/users/{user}/reset-password', [TenantUserManagementController::class, 'resetPassword'])
+            ->middleware('permission:users.manage')->name('users.reset-password');
+        Route::delete('/users/{user}', [TenantUserManagementController::class, 'destroy'])
+            ->middleware('permission:users.manage')->name('users.destroy');
 
         // Roles
-        Route::get('/roles', [TenantRoleManagementController::class, 'index'])->name('roles.index');
-        Route::get('/roles/create', [TenantRoleManagementController::class, 'create'])->name('roles.create');
-        Route::post('/roles', [TenantRoleManagementController::class, 'store'])->name('roles.store');
-        Route::get('/roles/{role}/edit', [TenantRoleManagementController::class, 'edit'])->name('roles.edit');
-        Route::put('/roles/{role}', [TenantRoleManagementController::class, 'update'])->name('roles.update');
-        Route::delete('/roles/{role}', [TenantRoleManagementController::class, 'destroy'])->name('roles.destroy');
+        Route::get('/roles', [TenantRoleManagementController::class, 'index'])
+            ->middleware('permission:roles.view')->name('roles.index');
+        Route::get('/roles/create', [TenantRoleManagementController::class, 'create'])
+            ->middleware('permission:roles.manage')->name('roles.create');
+        Route::post('/roles', [TenantRoleManagementController::class, 'store'])
+            ->middleware('permission:roles.manage')->name('roles.store');
+        Route::get('/roles/{role}/edit', [TenantRoleManagementController::class, 'edit'])
+            ->middleware('permission:roles.manage')->name('roles.edit');
+        Route::put('/roles/{role}', [TenantRoleManagementController::class, 'update'])
+            ->middleware('permission:roles.manage')->name('roles.update');
+        Route::delete('/roles/{role}', [TenantRoleManagementController::class, 'destroy'])
+            ->middleware('permission:roles.manage')->name('roles.destroy');
     });
 
     // Settings

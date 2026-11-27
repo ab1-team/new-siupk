@@ -49,6 +49,14 @@ final class LoanPortfolioReportService
                 $j->on('g.tenant_id', '=', 'b.tenant_id')
                     ->on('g.row_id', '=', 'b.group_row_id');
             })
+            ->leftJoin('members as m', function ($j): void {
+                $j->on('m.tenant_id', '=', 'b.tenant_id')
+                    ->on('m.row_id', '=', 'b.member_row_id');
+            })
+            ->leftJoin('people as person', function ($j): void {
+                $j->on('person.tenant_id', '=', 'm.tenant_id')
+                    ->on('person.row_id', '=', 'm.person_row_id');
+            })
             ->leftJoin('organization_units as v', function ($j): void {
                 $j->on('v.tenant_id', '=', 'g.tenant_id')
                     ->on('v.row_id', '=', 'g.organization_unit_row_id');
@@ -80,6 +88,8 @@ final class LoanPortfolioReportService
                 'l.principal_amount',
                 'l.legacy_source',
                 'g.name as group_name',
+                'person.full_name as member_name',
+                'm.member_number',
                 'v.name as village_name',
                 'p.code as product_code',
                 'p.name as product_name',
@@ -204,6 +214,11 @@ final class LoanPortfolioReportService
                 'legacy_source' => (string) ($loan->legacy_source ?? ''),
                 'loan_number' => $loan->loan_number ?: ('#'.$loan->id),
                 'group_name' => $loan->group_name ?: '—',
+                'borrower_name' => ($loan->legacy_source === 'member_loan'
+                    ? ($loan->member_name ?: '—')
+                    : ($loan->group_name ?: '—')),
+                'member_name' => $loan->member_name ?: '—',
+                'member_number' => $loan->member_number ?: '',
                 'village_name' => $village,
                 'product_code' => $loan->product_code ?: '—',
                 'product_name' => $loan->product_name ?: '—',

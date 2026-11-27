@@ -334,13 +334,19 @@ final class SavingsService
             }
 
             // SIUPK memotong biaya buka buku dari setoran awal sebagai mutasi
-            // debit tersendiri, bukan mengurangi nominal setoran.
-            if (bccomp($this->money($openingFee), '0.00', 2) > 0) {
+            // debit tersendiri, bukan mengurangi nominal setoran. Biaya dibatasi
+            // maksimal sebesar setoran awal agar saldo rekening tidak pernah
+            // negatif saat setoran nol atau lebih kecil dari biaya buka buku.
+            $chargeableOpeningFee = bccomp($this->money($openingFee), $openingAmount, 2) <= 0
+                ? $this->money($openingFee)
+                : $openingAmount;
+
+            if (bccomp($chargeableOpeningFee, '0.00', 2) > 0) {
                 $feeTransaction = $this->insertTransaction($account, [
                     'type' => SavingsTransaction::TYPE_ADMIN,
                     'code' => SavingsTransaction::CODE_ADMIN,
                     'direction' => 'out',
-                    'amount' => $this->money($openingFee),
+                    'amount' => $chargeableOpeningFee,
                     'transaction_date' => $openedAt,
                     'reference' => 'BIAYA-BUKA',
                     'description' => 'Biaya Buka Buku '.$product->name,

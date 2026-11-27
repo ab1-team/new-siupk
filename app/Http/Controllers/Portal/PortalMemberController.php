@@ -11,6 +11,7 @@ use App\Domain\Membership\Models\GroupOfficer;
 use App\Domain\Membership\Models\Member;
 use App\Domain\Membership\Models\MemberUserLink;
 use App\Tenancy\TenantContext;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Carbon;
@@ -24,7 +25,7 @@ final class PortalMemberController
         private readonly TenantContext $context,
     ) {}
 
-    public function index(Request $request): Response
+    public function index(Request $request): Response|RedirectResponse
     {
         $tenantId = $this->context->id();
         $member = Member::query()
@@ -33,7 +34,11 @@ final class PortalMemberController
                 ->value('member_row_id'))
             ->with(['person:row_id,full_name', 'village:row_id,name'])
             ->first();
-        abort_unless($member !== null, 404, 'Akun belum terhubung ke data anggota.');
+        if ($member === null) {
+            return redirect()
+                ->route('dashboard')
+                ->with('info', 'Akun ini belum terhubung ke data anggota, sehingga portal anggota tidak tersedia.');
+        }
 
         $loans = $this->loanRows($tenantId, (int) $member->row_id);
         $officers = $this->officerRows($tenantId, (int) $member->row_id);

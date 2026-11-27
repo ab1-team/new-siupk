@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Requests\Lending;
 
+use App\Domain\Lending\Models\Loan;
 use App\Enums\Frequency;
 use App\Http\Requests\Concerns\AuthorizesPermission;
 use App\Rules\ValidLoanSchedule;
@@ -52,7 +53,7 @@ final class MemberLoanApproveRequest extends FormRequest
                 'nullable',
                 'string',
                 'max:80',
-                Rule::unique('loans', 'spk_no')
+                Rule::unique(Loan::class, 'spk_no')
                     ->ignore($this->route('loan')?->row_id, 'row_id')
                     ->where(fn ($query) => $query->where('tenant_id', $tenantId)),
             ],

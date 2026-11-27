@@ -11,8 +11,6 @@ use RuntimeException;
 
 /**
  * Phase 5 rehearsal: ordered legacy → Next load for one tenant + suffix.
- *
- * @see docs/CUTOVER_RUNBOOK.md
  */
 final class CutoverTenant extends Command
 {
@@ -37,7 +35,7 @@ final class CutoverTenant extends Command
         {--skip-sequences : Skip tenancy:initialize-sequences}
         {--continue-on-error : Do not abort chain on first non-zero exit}';
 
-    protected $description = 'Run ordered cutover chain for one tenant+suffix (see docs/CUTOVER_RUNBOOK.md).';
+    protected $description = 'Run ordered cutover chain for one tenant+suffix.';
 
     public function handle(): int
     {
@@ -77,7 +75,7 @@ final class CutoverTenant extends Command
             $suffix,
             $dryRun ? ' [DRY-RUN migrates]' : '',
         ));
-        $this->line('Docs: docs/CUTOVER_RUNBOOK.md');
+
         $this->newLine();
 
         $steps = $this->buildSteps(
@@ -139,7 +137,7 @@ final class CutoverTenant extends Command
         );
 
         if ($failed) {
-            $this->error('Cutover chain finished with failures. See docs/CUTOVER_RUNBOOK.md acceptance.');
+            $this->error('Cutover chain finished with failures.');
 
             return self::FAILURE;
         }

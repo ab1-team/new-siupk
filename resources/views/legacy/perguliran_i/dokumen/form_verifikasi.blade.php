@@ -62,7 +62,7 @@
         <tr>
             <td width="4%" align="right">8.</td>
             <td>Jumlah Kredit yang diminta</td>
-            <td colspan="4"><span>: Rp. {{ number_format($pinkel->proposal) }}.- </span>
+            <td colspan="4"><span>: Rp. {{ number_format($pinkel->proposal, 0, ',', '.') }}.- </span>
             </td>
         </tr>
         <tr>
@@ -209,7 +209,7 @@
                 <p><span> E. KESIMPULAN</span><br>
                     Anggota/peminjam ini LAYAK / TIDAK LAYAK untuk diberikan kredit sebesar:<br>
                     <br>
-                    <strong><u></u>Rp. {{ number_format($pinkel->alokasi) }} </u></strong>
+                    <strong><u></u>Rp. {{ number_format($pinkel->alokasi, 0, ',', '.') }} </u></strong>
                 </p>
                 <p>Dengan Catatan :<br><br><br><br>
                     *) coret yang tidak perlu. </p>

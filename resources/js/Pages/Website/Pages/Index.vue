@@ -45,6 +45,8 @@ async function restore(page) {
     if (!await confirmAction({
         title: t('Pulihkan Halaman'),
         message: `Pulihkan halaman "${page.title}"?`,
+        confirmLabel: t('Pulihkan'),
+        variant: 'primary',
     })) return;
     router.post(`/website/pages/${page.row_id}/restore`, {}, { preserveScroll: true });
 }
@@ -79,9 +81,10 @@ async function restore(page) {
                     empty-description="Buat halaman statis seperti Tentang Kami atau Program Kerja."
                 >
                     <template #cell-title="{ row }">
-                        <Link :href="`/website/pages/${row.row_id}/edit`" class="font-semibold text-primary hover:underline">
+                        <Link v-if="!row.deleted_at" :href="`/website/pages/${row.row_id}/edit`" class="font-semibold text-primary hover:underline">
                             {{ row.title }}
                         </Link>
+                        <span v-else class="font-semibold text-on-surface-variant">{{ row.title }}</span>
                     </template>
                     <template #cell-slug="{ row }">
                         <span class="text-xs text-on-surface-variant">/p/{{ row.slug }}</span>

@@ -65,7 +65,7 @@
             </tr>
             <tr>
                 <td colspan="2" class="t b" align="center">
-                    Rp. {{ number_format($pinkel->alokasi) }}
+                    Rp. {{ number_format($pinkel->alokasi, 0, ',', '.') }}
                 </td>
                 <td>&nbsp;</td>
             </tr>

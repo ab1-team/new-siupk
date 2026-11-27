@@ -21,8 +21,16 @@ final class VerifyHoldingApiToken
 
         $configuredKey = (string) config('services.holding.api_key', '');
 
-        // If no API key is set in configuration, allow in non-production or if user authenticated
+        // If no API key is set in configuration: reject in production (the
+        // endpoints expose cross-tenant financial data), allow in dev/testing.
         if ($configuredKey === '') {
+            if (app()->isProduction()) {
+                return response()->json([
+                    'status' => 'error',
+                    'message' => 'Unauthorized. HOLDING_API_KEY must be configured in production.',
+                ], 401);
+            }
+
             return $next($request);
         }
 

@@ -40,35 +40,6 @@ Aplikasi pembaruan **siupk (Sistem Informasi Dana Bergulir Masyarakat / BUMDesma
 
 ---
 
-## Ketersediaan Pengujian Automated (100% Passed)
-
-Aplikasi dilengkapi dengan suite pengujian otomatis yang komprehensif:
-
-### 1. Backend PHPUnit Suite (201 Tests - 1.506 Assertions)
-Menguji transaksi akuntansi, isolasi tenancy, lifecycle pinjaman, migrasi data, webhook Tripay, dan konsolidasi kabupaten:
-```bash
-php artisan test
-```
-
-### 2. Playwright E2E Page & Route Suite (47 Tests)
-Menguji pemuatan 47 halaman, komponen UI, otentikasi, dan seluruh laporan legacy tanpa crash:
-```bash
-npx playwright test tests/e2e/all_features.spec.ts
-```
-
-### 3. Playwright E2E Interactive CRUD Suite (25 Tests)
-Pengujian otomatis interaktif pada browser nyata yang mengeklik tombol, mengisi form, memilih dropdown/select, mengubah toggle switch, submit data, dan melakukan navigasi CRUD:
-```bash
-npx playwright test tests/e2e/all_interactive_crud.spec.ts
-```
-
-Menjalankan tes dengan browser terbuka di layar (Headed Mode):
-```bash
-npx playwright test tests/e2e/all_interactive_crud.spec.ts --headed --slow-mo=200
-```
-
----
-
 ## Menjalankan dengan Docker
 
 ```bash
@@ -87,17 +58,4 @@ Perintah `siupk:bootstrap-local` bersifat *idempotent*: mendaftarkan shard/tenan
 
 Tenant baru otomatis mendapat satu akun per role. Jika `TENANCY_SEED_USERS_PASSWORD` tidak diisi, sistem membuat password acak dan menampilkannya sekali setelah tenant dibuat. Untuk membuat tenant demo: set `SEED_DEMO_TENANT=true` (opsional `SEED_DEMO_PASSWORD`), lalu jalankan `php artisan db:seed`. Tanpa env tersebut, seeder demo dilewati dan tidak ada kredensial contoh di kode.
 
----
 
-## Indeks Dokumentasi Terkait (`/docs`)
-
-- **Panduan Pengguna Lengkap (User Manual)**: [docs/USER_GUIDE.md](docs/USER_GUIDE.md)
-- **Perbandingan Legacy vs Next**: [docs/PERBANDINGAN_siupk_LEGACY_VS_NEXT.md](docs/PERBANDINGAN_siupk_LEGACY_VS_NEXT.md)
-- **Roadmap Migrasi Laporan Legacy**: [docs/LEGACY_REPORTS_MIGRATION_ROADMAP.md](docs/LEGACY_REPORTS_MIGRATION_ROADMAP.md)
-- **Status Fitur & Roadmap**: [docs/FEATURE_ROADMAP.md](docs/FEATURE_ROADMAP.md)
-- **Arsitektur & Topologi Database**: [docs/PROJECT_OVERVIEW.md](docs/PROJECT_OVERVIEW.md) & [docs/DATABASE_STRUCTURE.md](docs/DATABASE_STRUCTURE.md)
-- **Billing Automation & Multi-Payment Gateway**: [docs/BILLING_PAYMENT_AUTOMATION.md](docs/BILLING_PAYMENT_AUTOMATION.md)
-- **Asisten AI & RAG**: [docs/ASSISTANT_INTEGRATION.md](docs/ASSISTANT_INTEGRATION.md)
-- **Matrix RBAC & Hak Akses**: [docs/RBAC_MATRIX.md](docs/RBAC_MATRIX.md)
-- **Runbook Cutover Migrasi**: [docs/CUTOVER_RUNBOOK.md](docs/CUTOVER_RUNBOOK.md)
-- **Panduan Verifikasi & Testing**: [docs/VALIDATION.md](docs/VALIDATION.md)

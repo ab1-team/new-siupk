@@ -24,7 +24,7 @@ final class VillageRequest extends OrganizationUnitRequest
             'village_naming_id' => [
                 'required',
                 'integer',
-                Rule::exists('village_namings', 'row_id')->where(
+                Rule::exists('tenant.village_namings', 'row_id')->where(
                     fn ($query) => $query
                         ->where('tenant_id', app(TenantContext::class)->id())
                         ->where('is_active', true),

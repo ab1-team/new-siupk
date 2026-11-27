@@ -44,6 +44,8 @@ async function restore(post) {
     if (!await confirmAction({
         title: t('Pulihkan Berita'),
         message: `Pulihkan berita "${post.title}"?`,
+        confirmLabel: t('Pulihkan'),
+        variant: 'primary',
     })) return;
     router.post(`/website/posts/${post.row_id}/restore`, {}, { preserveScroll: true });
 }
@@ -78,9 +80,10 @@ async function restore(post) {
                     empty-description="Tulis berita pertama untuk ditampilkan di situs publik."
                 >
                     <template #cell-title="{ row }">
-                        <Link :href="`/website/posts/${row.row_id}/edit`" class="font-semibold text-primary hover:underline">
+                        <Link v-if="!row.deleted_at" :href="`/website/posts/${row.row_id}/edit`" class="font-semibold text-primary hover:underline">
                             {{ row.title }}
                         </Link>
+                        <span v-else class="font-semibold text-on-surface-variant">{{ row.title }}</span>
                         <span class="block text-xs text-on-surface-variant">/{{ row.slug }}</span>
                     </template>
                     <template #cell-status="{ row }">

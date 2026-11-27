@@ -42,8 +42,10 @@ final class MobileVerificationController
 
         // Scope to user's assigned village if restricted
         if ($user !== null && $user->isVillageUser() && $user->village_row_id !== null) {
-            $query->whereHas('borrower.group', fn ($q) => $q->where('organization_unit_row_id', $user->village_row_id))
-                ->orWhereHas('borrower.member', fn ($q) => $q->where('organization_unit_row_id', $user->village_row_id));
+            $query->where(function ($q) use ($user): void {
+                $q->whereHas('borrower.group', fn ($g) => $g->where('organization_unit_row_id', $user->village_row_id))
+                    ->orWhereHas('borrower.member', fn ($m) => $m->where('organization_unit_row_id', $user->village_row_id));
+            });
         }
 
         if ($villageId !== null && is_numeric($villageId)) {

@@ -374,7 +374,11 @@ final class ReportController
             abort(422, 'Pilih akun untuk Buku Besar.');
         }
 
-        $data = $this->generalLedger->build($year, $month, $accountId, $day);
+        try {
+            $data = $this->generalLedger->build($year, $month, $accountId, $day);
+        } catch (InvalidArgumentException $e) {
+            abort(422, $e->getMessage());
+        }
 
         return $this->pdf->stream(
             'reports.pdf.general_ledger',
@@ -393,7 +397,13 @@ final class ReportController
             abort(422, 'Pilih akun untuk Buku Besar.');
         }
 
-        return $this->excel->generalLedger($this->generalLedger->build($year, $month, $accountId, $day));
+        try {
+            $data = $this->generalLedger->build($year, $month, $accountId, $day);
+        } catch (InvalidArgumentException $e) {
+            abort(422, $e->getMessage());
+        }
+
+        return $this->excel->generalLedger($data);
     }
 
     // --- Penilaian Kesehatan Keuangan ---

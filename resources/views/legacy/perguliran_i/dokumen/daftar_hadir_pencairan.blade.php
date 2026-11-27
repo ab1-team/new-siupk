@@ -63,18 +63,26 @@
             <th align="center">Alamat</th>
             <th width="80" align="center">Tanda Tangan</th>
         </tr>
-        {{-- @foreach ($pinkel->pinjaman_anggota as $pa)
+        {{-- Pinjaman individu: tampilkan peminjam sebagai pemanfaat pertama. --}}
+        @php
+            $pesertaHadir = collect($pinkel->pinjaman_anggota ?? []);
+            if ($pesertaHadir->isEmpty() && isset($pinkel->anggota)) {
+                $pesertaHadir = collect([(object) ['anggota' => $pinkel->anggota]]);
+            }
+        @endphp
+        @foreach ($pesertaHadir as $pa)
             @php
                 $no = $loop->iteration;
+                $anggotaHadir = $pa->anggota ?? $pinkel->anggota;
             @endphp
             <tr>
                 <td height="15" align="center"><b>{{ $no }}.</b></td>
-                <td>{{ $pa->anggota->namadepan }}</td>
+                <td>{{ $anggotaHadir->namadepan }}</td>
                 <td align="center">Pemanfaat</td>
-                <td>{{ $pa->anggota->alamat }}</td>
+                <td>{{ $anggotaHadir->alamat }}</td>
                 <td>{{ $no }}.</td>
             </tr>
-        @endforeach --}}
+        @endforeach
 
         @for ($i = $no + 1; $i <= 25; $i++)
             <tr>
@@ -96,7 +104,13 @@
         </tr>
         <tr>
             <td>&nbsp;</td>
-            <td align="center">Ketua Kelompok {{ $pinkel->anggota->nama_kelompok }}</td>
+            <td align="center">
+                @if (! empty($pinkel->anggota->nama_kelompok))
+                    Ketua Kelompok {{ $pinkel->anggota->nama_kelompok }}
+                @else
+                    Peminjam
+                @endif
+            </td>
         </tr>
         <tr>
             <td colspan="2" height="40">&nbsp;</td>
@@ -105,7 +119,7 @@
             <td>&nbsp;</td>
             <td align="center">
                 <u>
-                    <b>{{ $pinkel->anggota->ketua }}</b>
+                    <b>{{ $pinkel->anggota->ketua ?: $pinkel->anggota->namadepan }}</b>
                 </u>
             </td>
         </tr>

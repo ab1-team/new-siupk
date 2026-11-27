@@ -46,12 +46,14 @@ final class MobileExecutiveController
         $activeLoansCount = $activeLoans->count();
         $activeLoansPrincipal = (float) $activeLoans->sum('principal_amount');
 
-        // Total repaid principal
+        // Total repaid principal for the active loans only, otherwise closed
+        // loans would incorrectly reduce the outstanding balance.
         $totalRepaidPrincipal = (float) DB::connection('tenant')
             ->table('journal_lines as jl')
             ->join('journal_entries as je', 'je.row_id', '=', 'jl.journal_entry_row_id')
             ->where('je.source_type', 'loan_installment')
             ->where('je.status', 'posted')
+            ->whereIn('je.source_row_id', $activeLoans->pluck('row_id')->all())
             ->where('jl.credit', '>', 0)
             ->where('jl.line_number', 2)
             ->sum('jl.credit');
@@ -121,8 +123,10 @@ final class MobileExecutiveController
             ->whereIn('status', ['verified', 'waiting']);
 
         if ($user !== null && $user->isVillageUser() && $user->village_row_id !== null) {
-            $query->whereHas('borrower.group', fn ($q) => $q->where('organization_unit_row_id', $user->village_row_id))
-                ->orWhereHas('borrower.member', fn ($q) => $q->where('organization_unit_row_id', $user->village_row_id));
+            $query->where(function ($q) use ($user): void {
+                $q->whereHas('borrower.group', fn ($g) => $g->where('organization_unit_row_id', $user->village_row_id))
+                    ->orWhereHas('borrower.member', fn ($m) => $m->where('organization_unit_row_id', $user->village_row_id));
+            });
         }
 
         if ($villageId !== null && is_numeric($villageId)) {

@@ -10,14 +10,12 @@ Top-level:
 - config/
 - database/
 - docker/
-- docs/
 - lang/
 - public/
 - resources/
 - routes/
 - scripts/
 - storage/
-- tests/
 - vendor/
 - artisan
 - composer.json
@@ -27,16 +25,12 @@ Top-level:
 - nul
 - package-lock.json
 - package.json
-- phpunit.tenancy.xml.example
-- phpunit.xml
 
 Stack signals: Vue, Vite
 
 npm scripts:
 - build: vite build
 - dev: vite --host 0.0.0.0
-- e2e: playwright test
-- e2e:headed: playwright test --headed
 
 Git: branch: main
 

@@ -27,7 +27,7 @@
             <td>{{ $pinkel->anggota->namadepan }} - {{ $pinkel->id }}</td>
             <td width="70">Alokasi Pinjaman</td>
             <td width="5" align="right">:</td>
-            <td>Rp. {{ number_format($pinkel->alokasi) }}</td>
+            <td>Rp. {{ number_format($pinkel->alokasi, 0, ',', '.') }}</td>
         </tr>
         <tr>
             <td>Alamat</td>
@@ -77,7 +77,7 @@
             <td class="t l b">{{ $pinkel->anggota->namadepan }}</td>
             <td class="t l b" align="center">{{ $pinkel->anggota->jk }}</td>
             <td class="t l b">{{ $pinkel->anggota->alamat }}</td>
-            <td class="t l b" align="right">{{ number_format($pinkel->alokasi) }}</td>
+            <td class="t l b" align="right">{{ number_format($pinkel->alokasi, 0, ',', '.') }}</td>
             <td class="t l b r">{{ $no }}.</td>
         </tr>
         @php
@@ -90,7 +90,7 @@
                     style="font-size: 11px; table-layout: fixed;">
                     <tr style="font-weight: bold;">
                         <td class="t l b" height="15" width="72%" align="center">JUMLAH</td>
-                        <td class="t l b" align="right" width="14%">{{ number_format($alokasi) }}</td>
+                        <td class="t l b" align="right" width="14%">{{ number_format($alokasi, 0, ',', '.') }}</td>
                         <td class="t l b r" width="14%">&nbsp;</td>
                     </tr>
                 </table>

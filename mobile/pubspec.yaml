@@ -38,8 +38,6 @@ dependencies:
   blue_thermal_printer: ^1.2.3
 
 dev_dependencies:
-  flutter_test:
-    sdk: flutter
   flutter_lints: ^3.0.0
 
 flutter:

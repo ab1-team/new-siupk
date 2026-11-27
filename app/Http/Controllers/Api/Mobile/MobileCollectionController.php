@@ -43,8 +43,10 @@ final class MobileCollectionController
 
         // Scope to user's assigned village if restricted
         if ($user !== null && $user->isVillageUser() && $user->village_row_id !== null) {
-            $query->whereHas('borrower.group', fn ($q) => $q->where('organization_unit_row_id', $user->village_row_id))
-                ->orWhereHas('borrower.member', fn ($q) => $q->where('organization_unit_row_id', $user->village_row_id));
+            $query->where(function ($q) use ($user): void {
+                $q->whereHas('borrower.group', fn ($g) => $g->where('organization_unit_row_id', $user->village_row_id))
+                    ->orWhereHas('borrower.member', fn ($m) => $m->where('organization_unit_row_id', $user->village_row_id));
+            });
         }
 
         if ($villageId !== null && is_numeric($villageId)) {
@@ -102,11 +104,13 @@ final class MobileCollectionController
 
             $remainingInterest = max(0.0, $totalInterest - $paidInterest);
 
-            // Next due installment
+            // Next due installment (skip the zero-value disbursement placeholder row).
             $nextInstallment = $loan->installments
                 ->where('status', '!=', 'paid')
                 ->sortBy('installment_number')
-                ->first();
+                ->first(fn ($installment): bool => ((float) $installment->principal_due
+                    + (float) $installment->interest_due
+                    + (float) $installment->penalty_due) > 0);
 
             $monthlyDue = $nextInstallment !== null
                 ? (float) ($nextInstallment->principal_due + $nextInstallment->interest_due)
@@ -139,8 +143,10 @@ final class MobileCollectionController
         ], 'Daftar penagihan berhasil dimuat.');
     }
 
-    public function show(Loan $loan): JsonResponse
+    public function show(Request $request, Loan $loan): JsonResponse
     {
+        $this->ensureVillageAccess($request, $loan);
+
         $loan->load([
             'product:row_id,code,name',
             'borrower.group:row_id,name,address,organization_unit_row_id',
@@ -188,7 +194,9 @@ final class MobileCollectionController
         $nextInstallment = $loan->installments
             ->where('status', '!=', 'paid')
             ->sortBy('installment_number')
-            ->first();
+            ->first(fn ($installment): bool => ((float) $installment->principal_due
+                + (float) $installment->interest_due
+                + (float) $installment->penalty_due) > 0);
 
         // Beneficiary options for payment assignment
         $beneficiaries = $loan->beneficiaries->map(function ($b): array {
@@ -252,6 +260,8 @@ final class MobileCollectionController
         WhatsappNotificationService $notices,
         TenantContext $context,
     ): JsonResponse {
+        $this->ensureVillageAccess($request, $loan);
+
         $validator = Validator::make($request->all(), [
             'member_id' => ['required', 'integer'],
             'principal_amount' => ['required', 'numeric', 'min:0'],
@@ -386,5 +396,24 @@ final class MobileCollectionController
         ];
 
         return ApiResponse::success($receiptData, 'Pembayaran angsuran berhasil dicatat.');
+    }
+
+    /**
+     * Village operators may only open loans belonging to their assigned village.
+     */
+    private function ensureVillageAccess(Request $request, Loan $loan): void
+    {
+        /** @var User|null $user */
+        $user = $request->user();
+
+        if ($user === null || ! $user->isVillageUser() || $user->village_row_id === null) {
+            return;
+        }
+
+        $loan->loadMissing(['borrower.group', 'borrower.member']);
+        $villageId = $loan->borrower?->group?->organization_unit_row_id
+            ?? $loan->borrower?->member?->organization_unit_row_id;
+
+        abort_unless($villageId !== null && (int) $villageId === (int) $user->village_row_id, 404);
     }
 }

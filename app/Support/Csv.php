@@ -17,7 +17,15 @@ final class Csv
      */
     public static function download(string $filename, array $headers, iterable $rows): StreamedResponse
     {
-        return response()->streamDownload(function () use ($headers, $rows): void {
+        // Materialisasi baris dilakukan SEKARANG, selagi konteks tenant masih aktif.
+        // Callback streamDownload() baru dieksekusi setelah ResolveTenant menjalankan
+        // context->clear(), sehingga query lazy di dalam callback akan gagal.
+        $buffered = [];
+        foreach ($rows as $row) {
+            $buffered[] = array_map(static fn ($value) => $value === null ? '' : (string) $value, $row);
+        }
+
+        return response()->streamDownload(function () use ($headers, $buffered): void {
             $out = fopen('php://output', 'w');
             if ($out === false) {
                 throw new RuntimeException('Unable to open output stream.');
@@ -27,8 +35,8 @@ final class Csv
             fwrite($out, "\xEF\xBB\xBF");
             fputcsv($out, $headers, ';');
 
-            foreach ($rows as $row) {
-                fputcsv($out, array_map(static fn ($value) => $value === null ? '' : (string) $value, $row), ';');
+            foreach ($buffered as $row) {
+                fputcsv($out, $row, ';');
             }
 
             fclose($out);

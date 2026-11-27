@@ -129,9 +129,19 @@ final class AuthController
 
         $intended = $request->session()->pull('url.intended');
         if (is_string($intended)) {
+            $path = parse_url($intended, PHP_URL_PATH);
+            $path = is_string($path) ? rtrim($path, '/') : '';
+
+            // An intended URL pointing at the public home page or the login
+            // form itself is not a useful post-login destination. Without
+            // this guard a stale `url.intended` of "http://tenant" leaves
+            // users on the public landing page instead of the dashboard.
             if (
-                str_contains(parse_url($intended, PHP_URL_PATH) ?? '', '/admin') ||
-                str_contains(parse_url($intended, PHP_URL_PATH) ?? '', '/regency')
+                $path === ''
+                || $path === '/login'
+                || str_starts_with($path, '/login/')
+                || str_contains($path, '/admin')
+                || str_contains($path, '/regency')
             ) {
                 $intended = null;
             } elseif ($request->isSecure() || $request->header('X-Forwarded-Proto') === 'https' || str_starts_with((string) config('app.url'), 'https://')) {

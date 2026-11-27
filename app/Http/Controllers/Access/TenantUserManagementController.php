@@ -168,7 +168,7 @@ final class TenantUserManagementController
 
         return Inertia::render('Access/Users/Form', [
             'user' => [
-                ...$user->only(['row_id', 'name', 'username', 'email', 'status', 'is_village_user', 'village_row_id']),
+                ...$user->only(['row_id', 'name', 'username', 'email', 'phone', 'status', 'is_village_user', 'village_row_id']),
                 'appointed_at' => $user->appointed_at?->toDateString(),
                 'term_end_at' => $user->term_end_at?->toDateString(),
                 'role' => $userRole?->role?->code ?? '',

@@ -55,8 +55,6 @@ use App\Http\Requests\Website\SiteSettingRequest;
  *
  * Users with zero assigned roles keep full access (legacy). Once a user has
  * any role, only the union of that role's permissions applies.
- *
- * Full link/button map: docs/RBAC_MATRIX.md
  */
 return [
     'permissions' => [

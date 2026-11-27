@@ -1,7 +1,7 @@
 <script setup>
 import { useI18n, dateLocale } from '../../../i18n';
 const { t } = useI18n();
-import { Head, Link, router } from '@inertiajs/vue3';
+import { Head, Link, router, usePage } from '@inertiajs/vue3';
 import { computed, ref } from 'vue';
 import AppBadge from '../../../Components/AppBadge.vue';
 import AppButton from '../../../Components/AppButton.vue';
@@ -23,6 +23,9 @@ const props = defineProps({
     can: { type: Object, default: () => ({}) },
     documents: { type: Array, default: () => [] },
 });
+
+const page = usePage();
+const actionErrors = computed(() => Object.values(page.props.errors ?? {}).filter(Boolean));
 
 const moneyFmt = new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', minimumFractionDigits: 0 });
 const dateFmt = new Intl.DateTimeFormat(dateLocale(), { day: '2-digit', month: 'short', year: 'numeric' });
@@ -1013,6 +1016,18 @@ const visibleStageKeys = computed(() => STAGE_KEYS.filter((stage) => documentsBy
 
             <!-- ============== TAB AKSI (form inline, bukan popup) ============== -->
             <section v-if="activeTab === 'actions'" class="space-y-5">
+                <!-- Ringkasan error validasi server (form aksi memakai router.patch/post). -->
+                <div
+                    v-if="actionErrors.length"
+                    role="alert"
+                    class="flex items-start gap-2.5 rounded-xl border border-error/30 bg-error-container/40 px-4 py-3 text-sm font-medium text-error"
+                >
+                    <AppIcon name="error" class="mt-px text-lg" />
+                    <ul class="list-inside list-disc space-y-0.5">
+                        <li v-for="(message, index) in actionErrors" :key="index">{{ message }}</li>
+                    </ul>
+                </div>
+
                 <!-- Form Verifikasi (draft → verified) -->
                 <div v-if="canVerify" class="overflow-hidden rounded-2xl bg-surface-container-lowest shadow-md">
                     <div class="flex items-center gap-3 border-b border-outline-variant/60 px-4 py-3 sm:px-6 sm:py-4">

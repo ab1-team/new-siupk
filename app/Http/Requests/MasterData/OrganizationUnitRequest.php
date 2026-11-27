@@ -23,7 +23,7 @@ abstract class OrganizationUnitRequest extends FormRequest
 
     protected function uniqueCodeRule(): Rule
     {
-        return Rule::unique('organization_units', 'code')
+        return Rule::unique(OrganizationUnit::class, 'code')
             ->where(fn ($query) => $query->where('tenant_id', app(TenantContext::class)->id()))
             ->ignore($this->unitId(), 'row_id');
     }

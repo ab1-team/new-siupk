@@ -163,7 +163,7 @@
     <td colspan="3">
         <div>
             Dalam hal ini bertindak untuk dan atas nama diri sendiri, dengan ini bermaksud mengajukan
-            permohonan kredit sebesar Rp. {{ number_format($pinkel->proposal) }}
+            permohonan kredit sebesar Rp. {{ number_format($pinkel->proposal, 0, ',', '.') }}
             ({{ $keuangan->terbilang($pinkel->proposal) }}) untuk memenuhi kebutuhan tambahan modal usaha.
             {{ $pinkel->pinjaman_anggota_count }}Kredit atau pinjaman tersebut di atas, akan kami
             kembalikan dalam jangka waktu {{ $pinkel->jangka }} bulan, dengan sistem angsuran

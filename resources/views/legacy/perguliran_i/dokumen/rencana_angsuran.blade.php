@@ -98,7 +98,7 @@
             <td>Alokasi Pinjaman</td>
             <td align="center">:</td>
             <td>
-                <b>Rp. {{ number_format($alokasi_pinjaman) }}</b>
+                <b>Rp. {{ number_format($alokasi_pinjaman, 0, ',', '.') }}</b>
             </td>
             <td>Prosentase Jasa</td>
             <td align="center">:</td>
@@ -148,12 +148,12 @@
             <tr>
                 <td class="l" align="center">{{ $ra->angsuran_ke }}</td>
                 <td class="l" align="center">{{ Tanggal::tglIndo($ra->jatuh_tempo) }}</td>
-                <td class="l" align="right">{{ number_format($ra->wajib_pokok) }}</td>
-                <td class="l" align="right">{{ number_format($ra->wajib_jasa) }}</td>
-                <td class="l" align="right">{{ number_format($wajib_angsur) }}</td>
-                <td class="l" align="right">{{ number_format($jumlah_angsuran) }}</td>
-                <td class="l" align="right">{{ number_format($saldo_pokok) }}</td>
-                <td class="l r" align="right">{{ number_format($saldo_jasa) }}</td>
+                <td class="l" align="right">{{ number_format($ra->wajib_pokok, 0, ',', '.') }}</td>
+                <td class="l" align="right">{{ number_format($ra->wajib_jasa, 0, ',', '.') }}</td>
+                <td class="l" align="right">{{ number_format($wajib_angsur, 0, ',', '.') }}</td>
+                <td class="l" align="right">{{ number_format($jumlah_angsuran, 0, ',', '.') }}</td>
+                <td class="l" align="right">{{ number_format($saldo_pokok, 0, ',', '.') }}</td>
+                <td class="l r" align="right">{{ number_format($saldo_jasa, 0, ',', '.') }}</td>
             </tr>
         @endforeach
 
@@ -163,14 +163,14 @@
                     style="font-size: 11px; table-layout: fixed;">
                     <tr style="font-weight: bold;">
                         <td class="l t b" width="18%" height="15" align="center" colspan="2">Jumlah</td>
-                        <td class="l t b" width="13%" align="right">{{ number_format($sum_pokok) }}</td>
+                        <td class="l t b" width="13%" align="right">{{ number_format($sum_pokok, 0, ',', '.') }}</td>
                         <td class="l t b" width="13%" align="right">
-                            {{ number_format($sum_jasa) }}
+                            {{ number_format($sum_jasa, 0, ',', '.') }}
                         </td>
-                        <td class="l t b" width="15%" align="right">{{ number_format($jumlah_angsuran) }}</td>
-                        <td class="l t b" width="15%" align="right">{{ number_format($jumlah_angsuran) }}</td>
-                        <td class="l t b" width="13%" align="right">{{ number_format($saldo_pokok) }}</td>
-                        <td class="l t b r" width="13%" align="right">{{ number_format($saldo_jasa) }}</td>
+                        <td class="l t b" width="15%" align="right">{{ number_format($jumlah_angsuran, 0, ',', '.') }}</td>
+                        <td class="l t b" width="15%" align="right">{{ number_format($jumlah_angsuran, 0, ',', '.') }}</td>
+                        <td class="l t b" width="13%" align="right">{{ number_format($saldo_pokok, 0, ',', '.') }}</td>
+                        <td class="l t b r" width="13%" align="right">{{ number_format($saldo_jasa, 0, ',', '.') }}</td>
                     </tr>
                 </table><br>
 
