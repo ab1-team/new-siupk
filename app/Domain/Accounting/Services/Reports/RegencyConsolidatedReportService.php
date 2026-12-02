@@ -12,7 +12,6 @@ use App\Services\RegencyGeoService;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
-use InvalidArgumentException;
 
 final readonly class RegencyConsolidatedReportService
 {
@@ -631,29 +630,12 @@ final readonly class RegencyConsolidatedReportService
      * @param  list<int>  $tenantIds
      * @return array<string, mixed>
      */
-    public function generalLedger(DatabaseShard $shard, array $tenantIds, int $year, ?int $month, int|string $accountIdOrCode, ?int $specificTenantId = null, ?string $day = null): array
+    public function generalLedger(DatabaseShard $shard, array $tenantIds, int $year, ?int $month, int|string|null $accountIdOrCode, ?int $specificTenantId = null, ?string $day = null): array
     {
         $period = $this->resolvePeriod($year, $month);
         $targetTenantIds = $specificTenantId !== null ? [$specificTenantId] : $tenantIds;
         $kecamatans = $this->listKecamatans($shard)->keyBy('row_id');
 
-        $account = Account::withoutGlobalScopes()
-            ->whereIn('tenant_id', $tenantIds)
-            ->where('is_postable', true)
-            ->where(function ($q) use ($accountIdOrCode): void {
-                if (is_numeric($accountIdOrCode)) {
-                    $q->where('row_id', (int) $accountIdOrCode)->orWhere('code', (string) $accountIdOrCode);
-                } else {
-                    $q->where('code', (string) $accountIdOrCode);
-                }
-            })
-            ->first(['row_id', 'code', 'name', 'account_type', 'normal_balance']);
-
-        if ($account === null) {
-            throw new InvalidArgumentException('Akun tidak ditemukan atau tidak postable.');
-        }
-
-        $accountCode = (string) $account->code;
         $yearStart = CarbonImmutable::create($year, 1, 1)->startOfDay();
         $periodFrom = CarbonImmutable::parse($period['from'])->startOfDay();
         $periodUntil = CarbonImmutable::parse($period['until_exclusive'])->startOfDay();
@@ -668,6 +650,60 @@ final readonly class RegencyConsolidatedReportService
             $period['is_monthly'] = true;
             $month = (int) $periodFrom->month;
         }
+
+        $accountQuery = Account::withoutGlobalScopes()
+            ->whereIn('tenant_id', $tenantIds)
+            ->where('is_postable', true);
+
+        if ($accountIdOrCode !== null && $accountIdOrCode !== '') {
+            $accountQuery->where(function ($q) use ($accountIdOrCode): void {
+                if (is_numeric($accountIdOrCode)) {
+                    $q->where('row_id', (int) $accountIdOrCode)->orWhere('code', (string) $accountIdOrCode);
+                } else {
+                    $q->where('code', (string) $accountIdOrCode);
+                }
+            });
+        }
+
+        $account = $accountQuery
+            ->orderBy('code')
+            ->first(['row_id', 'code', 'name', 'account_type', 'normal_balance']);
+
+        $allAccounts = Account::withoutGlobalScopes()
+            ->whereIn('tenant_id', $tenantIds)
+            ->where('is_postable', true)
+            ->orderBy('code')
+            ->get(['row_id', 'code', 'name'])
+            ->unique('code')
+            ->values();
+
+        // Kabupaten tanpa tenant/akun postable (mis. belum ada kecamatan
+        // terhubung) tidak boleh menghasilkan HTTP 500; tampilkan laporan kosong.
+        if ($account === null) {
+            return [
+                'period' => $period,
+                'is_consolidated' => $specificTenantId === null,
+                'specific_tenant_id' => $specificTenantId,
+                'account' => null,
+                'opening_balance' => 0.0,
+                'closing_balance' => 0.0,
+                'total_debit' => 0.0,
+                'total_credit' => 0.0,
+                'entries' => [],
+                'accounts' => $allAccounts->map(fn ($a) => [
+                    'row_id' => (int) $a->row_id,
+                    'code' => (string) $a->code,
+                    'name' => (string) $a->name,
+                ])->all(),
+                'kecamatans' => $kecamatans->values()->map(fn ($k) => [
+                    'id' => (int) $k->row_id,
+                    'name' => $k->name,
+                    'code' => $k->code,
+                ])->all(),
+            ];
+        }
+
+        $accountCode = (string) $account->code;
 
         $openings = $this->queryOpeningsByCode($targetTenantIds, $year);
         $priorMovements = $this->queryMovementsByCode($targetTenantIds, $yearStart, $periodFrom);
@@ -744,14 +780,6 @@ final readonly class RegencyConsolidatedReportService
                 'balance' => round($running, 2),
             ];
         }
-
-        $allAccounts = Account::withoutGlobalScopes()
-            ->whereIn('tenant_id', $tenantIds)
-            ->where('is_postable', true)
-            ->orderBy('code')
-            ->get(['row_id', 'code', 'name'])
-            ->unique('code')
-            ->values();
 
         return [
             'period' => $period,

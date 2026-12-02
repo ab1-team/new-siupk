@@ -481,7 +481,6 @@ Route::middleware(['auth', 'tenant', 'menu.access', 'subscription.active'])->gro
 
         Route::get('/groups', [GroupController::class, 'index'])->name('groups.index');
         Route::get('/groups/create', [GroupController::class, 'create'])->name('groups.create');
-        Route::get('/groups/lookup', [GroupController::class, 'lookup'])->name('groups.lookup');
         Route::get('/groups/export', [GroupController::class, 'export'])->name('groups.export');
         Route::post('/groups/import', [GroupController::class, 'import'])->name('groups.import');
         Route::get('/groups/member-options', [GroupController::class, 'memberOptions'])->name('groups.member-options');

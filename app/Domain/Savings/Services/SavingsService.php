@@ -617,9 +617,13 @@ final class SavingsService
 
     public function closeAccount(SavingsAccount $account, int $userId): SavingsAccount
     {
-        return DB::connection($this->connectionName())->transaction(function () use ($account): SavingsAccount {
+        return DB::connection($this->connectionName())->transaction(function () use ($account, $userId): SavingsAccount {
             /** @var SavingsAccount $locked */
-            $locked = SavingsAccount::query()->whereKey($account->row_id)->lockForUpdate()->firstOrFail();
+            $locked = SavingsAccount::query()
+                ->with('product')
+                ->whereKey($account->row_id)
+                ->lockForUpdate()
+                ->firstOrFail();
 
             if (! $locked->isActive()) {
                 throw ValidationException::withMessages(['status' => 'Rekening sudah ditutup.']);
@@ -634,10 +638,25 @@ final class SavingsService
                 ]);
             }
 
-            if (bccomp($this->money($locked->balance), '0.00', 2) !== 0) {
-                throw ValidationException::withMessages([
-                    'status' => 'Rekening hanya dapat ditutup jika saldo sudah nol. Tarik seluruh saldo terlebih dahulu.',
-                ]);
+            // Saldo tersisa ditarik sebagai mutasi penutupan. Aturan saldo
+            // minimal jenis simpanan tidak berlaku di sini karena rekening
+            // memang akan ditutup dan saldo harus kembali ke nol.
+            $balance = $this->money($locked->balance);
+
+            if (bccomp($balance, '0.00', 2) > 0) {
+                $closingTransaction = $this->insertTransaction($locked, [
+                    'type' => SavingsTransaction::TYPE_WITHDRAWAL,
+                    'code' => SavingsTransaction::CODE_CLOSE,
+                    'direction' => 'out',
+                    'amount' => $balance,
+                    'transaction_date' => now()->toDateString(),
+                    'reference' => 'TUTUP-'.$locked->account_number,
+                    'description' => 'Penutupan Rekening '.$locked->account_number,
+                ], $userId);
+
+                $this->recalculateAccount((int) $locked->row_id);
+
+                $this->accounting->postTransaction($locked, $closingTransaction, $userId);
             }
 
             $locked->forceFill([
@@ -645,7 +664,7 @@ final class SavingsService
                 'closed_at' => now()->toDateString(),
             ])->save();
 
-            return $locked;
+            return $locked->fresh(['member.person', 'member.address', 'product']) ?? $locked;
         });
     }
 

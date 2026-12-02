@@ -193,7 +193,12 @@ final class SavingsController
     public function close(Request $request, int $account): RedirectResponse
     {
         $model = $this->savings->findAccount($account);
-        $this->savings->closeAccount($model, (int) $request->user()->row_id);
+
+        try {
+            $this->savings->closeAccount($model, (int) $request->user()->row_id);
+        } catch (DomainException|\RuntimeException $exception) {
+            return back()->with('error', $exception->getMessage());
+        }
 
         return back()->with('success', "Rekening {$model->account_number} telah ditutup.");
     }

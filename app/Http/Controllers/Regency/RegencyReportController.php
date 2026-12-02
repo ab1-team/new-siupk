@@ -109,7 +109,7 @@ final class RegencyReportController
             ->orderBy('code')
             ->first();
 
-        $accountRowId = $request->query('account_id', $defaultAccount?->row_id ?? 1);
+        $accountRowId = $request->query('account_id', $defaultAccount?->row_id);
 
         $data = $this->reportService->generalLedger($shard, $tenantIds, $year, $month, $accountRowId, $tenantId, $day);
 
@@ -119,7 +119,7 @@ final class RegencyReportController
             'month' => $month,
             'day' => $day,
             'selected_tenant_id' => $tenantId,
-            'selected_account_id' => $accountRowId,
+            'selected_account_id' => $accountRowId ?? '',
             'regency_name' => $user?->regency_name ?: ($shard->regency_name ?: 'Kabupaten'),
         ]);
     }
@@ -205,7 +205,7 @@ final class RegencyReportController
                     ->where('is_postable', true)
                     ->orderBy('code')
                     ->first();
-                $accountRowId = $request->query('account_id', $defaultAccount?->row_id ?? 1);
+                $accountRowId = $request->query('account_id', $defaultAccount?->row_id);
                 $data = $this->reportService->generalLedger($shard, $tenantIds, $year, $month, $accountRowId, $tenantId);
                 break;
             case 'cash-flow':

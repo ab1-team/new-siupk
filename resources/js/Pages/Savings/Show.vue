@@ -256,7 +256,7 @@ async function recalculate() {
 async function closeAccount() {
     const ok = await confirm({
         title: t('Tutup Rekening?'),
-        message: t('Rekening hanya dapat ditutup bila saldonya nol dan tanggal minimal tutup sudah lewat. Riwayat mutasi tetap tersimpan.'),
+        message: t('Rekening akan ditutup dan sisa saldo (bila ada) ditarik otomatis ke kas/bank default. Tanggal minimal tutup harus sudah lewat. Riwayat mutasi tetap tersimpan.'),
         confirmLabel: t('Tutup Rekening'),
         variant: 'danger',
     });

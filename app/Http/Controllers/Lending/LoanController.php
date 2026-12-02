@@ -405,7 +405,13 @@ final class LoanController
 
     public function store(LoanRequest $request, LoanService $loans): RedirectResponse
     {
-        $loan = $loans->createProposal($request->validated(), (int) $request->user()->row_id);
+        try {
+            $loan = $loans->createProposal($request->validated(), (int) $request->user()->row_id);
+        } catch (DomainException $e) {
+            // Termasuk LoanAlreadyActiveException: kembalikan sebagai pesan
+            // validasi, bukan HTTP 500.
+            return back()->with('error', $e->getMessage())->withInput();
+        }
 
         return to_route('lending.loans.show', ['loan' => $loan->row_id])->with('success', 'Proposal pinjaman berhasil didaftarkan.');
     }
