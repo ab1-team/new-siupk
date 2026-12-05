@@ -28,6 +28,8 @@ Thumbs.db
 
 .claude/
 .opencode/
+.enpii/browser.json
+.enpii/scripts/
 
 *.sqlite
 *.sqlite-journal

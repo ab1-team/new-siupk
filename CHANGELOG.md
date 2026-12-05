@@ -3,6 +3,17 @@
 Semua perubahan penting pada proyek **siupk Next** didokumentasikan dalam berkas ini.
 Format penulisan mengikuti panduan [Keep a Changelog](https://keepachangelog.com/id/1.0.0/).
 
+## [Unreleased] — Pembersihan Artefak Testing & Debug
+
+### Removed
+- **Artefak agen/debug** — `.enpii/browser.json` (state runtime browser) dan `.enpii/scripts/*` (script debug stale) dihapus; polanya ditambahkan ke `.gitignore`.
+- **Aset gambar tak terpakai** — `public/assets/img/login1.png`, `public/assets/img/login-hd.jpg`, dan `public/assets/images/map-indonesia.avif`.
+- **Dump legacy** — `siupk.sql` dihapus dari root repo.
+- **Sisa konfigurasi test** — entri `pestphp/pest-plugin` di `composer.json` dan cache `phpunit` di `.dockerignore`.
+
+### Fixed
+- **URL rilis desktop** — `electron/electron-builder.json` dan `config/desktop-update.php` diarahkan ke repo `nurfandi31/new-siupk` (sebelumnya `its-enpii/new_siupk`).
+
 ## [Unreleased] — Pembersihan Repositori (Suite Test dan Dokumentasi Audit)
 
 ### Removed

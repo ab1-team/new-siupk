@@ -23,10 +23,6 @@ storage/framework/cache/*
 storage/framework/sessions/*
 storage/framework/views/*
 
-# Test & tooling caches
-.phpunit.cache
-.phpunit.result.cache
-
 # Docs (not needed in the image)
 README.md
 docs
