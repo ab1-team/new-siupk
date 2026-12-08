@@ -7,6 +7,7 @@ namespace App\Console\Commands;
 use App\Models\Platform\Tenant;
 use App\Models\Platform\TenantMembership;
 use App\Models\User;
+use App\Services\PhoneNormalizer;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
@@ -52,13 +53,17 @@ final class ProvisionDevUser extends Command
             return self::FAILURE;
         }
 
+        $publicId = $user?->public_id ?? (string) Str::ulid();
+
         $user = User::query()->updateOrCreate(
             ['username' => (string) $this->option('username')],
             [
                 'tenant_id' => $tenant->row_id,
-                'public_id' => $user?->public_id ?? (string) Str::ulid(),
+                'public_id' => $publicId,
                 'name' => 'Development User',
                 'email' => (string) $this->option('email'),
+                // users.phone NOT NULL + UNIQUE sejak migrasi 2026_09_03_000000.
+                'phone' => $user?->phone ?: app(PhoneNormalizer::class)->sentinel($publicId),
                 'password' => Hash::make($password),
                 'status' => 'active',
             ],

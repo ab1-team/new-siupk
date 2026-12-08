@@ -9,6 +9,7 @@ use App\Models\Platform\Tenant;
 use App\Models\Platform\TenantMembership;
 use App\Models\Platform\TenantPlacement;
 use App\Models\User;
+use App\Services\PhoneNormalizer;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
@@ -77,14 +78,16 @@ final class DemoAdminSeeder extends Seeder
         }
 
         $password = (string) (env('SEED_DEMO_PASSWORD') ?: Str::password(20));
+        $publicId = (string) Str::ulid();
 
         $user = User::query()->create([
-            'public_id' => (string) Str::ulid(),
+            'public_id' => $publicId,
             'tenant_id' => $tenant->row_id,
             'name' => (string) env('SEED_DEMO_NAME', 'Administrator Demo'),
             'username' => $username,
             'email' => (string) env('SEED_DEMO_EMAIL', 'admin@'.$domain),
-            'phone' => env('SEED_DEMO_PHONE'),
+            // users.phone NOT NULL + UNIQUE sejak migrasi 2026_09_03_000000.
+            'phone' => (string) env('SEED_DEMO_PHONE') ?: app(PhoneNormalizer::class)->sentinel($publicId),
             'password' => Hash::make($password),
             'status' => 'active',
             'is_superadmin' => false,

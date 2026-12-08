@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Console\Commands;
 
 use App\Models\User;
+use App\Services\PhoneNormalizer;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
@@ -34,12 +35,17 @@ final class ProvisionSuperadmin extends Command
             return self::INVALID;
         }
 
+        $existing = User::query()->where('username', (string) $this->option('username'))->first();
+        $publicId = $existing?->public_id ?: (string) Str::ulid();
+
         User::query()->updateOrCreate(
             ['username' => (string) $this->option('username')],
             [
-                'public_id' => User::query()->where('username', $this->option('username'))->value('public_id') ?: (string) Str::ulid(),
+                'public_id' => $publicId,
                 'name' => 'Superadmin',
                 'email' => $email,
+                // users.phone NOT NULL + UNIQUE sejak migrasi 2026_09_03_000000.
+                'phone' => $existing?->phone ?: app(PhoneNormalizer::class)->sentinel($publicId),
                 'password' => Hash::make($password),
                 'status' => 'active',
                 'tenant_id' => null,

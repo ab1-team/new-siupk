@@ -9,6 +9,7 @@ use App\Models\Platform\Tenant;
 use App\Models\Platform\TenantMembership;
 use App\Models\Platform\TenantPlacement;
 use App\Models\User;
+use App\Services\PhoneNormalizer;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
@@ -40,13 +41,15 @@ final class UserSeeder extends Seeder
         }
 
         $password = (string) (env('SEED_SUPERADMIN_PASSWORD') ?: Str::password(20));
+        $publicId = (string) Str::ulid();
 
         User::query()->create([
-            'public_id' => (string) Str::ulid(),
+            'public_id' => $publicId,
             'name' => (string) env('SEED_SUPERADMIN_NAME', 'Superadmin Platform'),
             'username' => $username,
             'email' => (string) env('SEED_SUPERADMIN_EMAIL', 'superadmin@localhost'),
-            'phone' => env('SEED_SUPERADMIN_PHONE'),
+            // users.phone NOT NULL + UNIQUE sejak migrasi 2026_09_03_000000.
+            'phone' => (string) env('SEED_SUPERADMIN_PHONE') ?: app(PhoneNormalizer::class)->sentinel($publicId),
             'password' => Hash::make($password),
             'status' => 'active',
             'tenant_id' => null,
@@ -109,14 +112,16 @@ final class UserSeeder extends Seeder
         }
 
         $password = (string) (env('SEED_DEV_PASSWORD') ?: Str::password(20));
+        $devPublicId = (string) Str::ulid();
 
         $devUser = User::query()->create([
-            'public_id' => (string) Str::ulid(),
+            'public_id' => $devPublicId,
             'tenant_id' => $tenant->row_id,
             'name' => (string) env('SEED_DEV_NAME', 'Development User'),
             'username' => $username,
             'email' => (string) env('SEED_DEV_EMAIL', 'dev@localhost'),
-            'phone' => env('SEED_DEV_PHONE'),
+            // users.phone NOT NULL + UNIQUE sejak migrasi 2026_09_03_000000.
+            'phone' => (string) env('SEED_DEV_PHONE') ?: app(PhoneNormalizer::class)->sentinel($devPublicId),
             'password' => Hash::make($password),
             'status' => 'active',
             'is_superadmin' => false,
