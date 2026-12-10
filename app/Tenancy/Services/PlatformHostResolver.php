@@ -9,9 +9,9 @@ namespace App\Tenancy\Services;
  *
  * Two levels are used:
  *  - isPlatformHost(): any host that must never be treated as a tenant host,
- *    including local development hosts and APP_URL.
+ *    including local development hosts.
  *  - isEnforcedPlatformHost(): only explicitly configured platform domains
- *    (SITE_PLATFORM_HOSTS / APP_URL), excluding local development hosts.
+ *    (SITE_PLATFORM_HOSTS), excluding local development hosts.
  *    Used to enforce the separation between the central login and tenant
  *    logins without breaking local development.
  */
@@ -40,16 +40,11 @@ final class PlatformHostResolver
             return false;
         }
 
-        // Local development hosts are intentionally exempt. They are shared by
-        // every tenant in local setups, so host-based tenant separation would
-        // block normal development and test flows.
+        // APP_URL is intentionally not enforced here: in a tenant-only
+        // deployment, the production APP_URL is itself the tenant domain. Only
+        // SITE_PLATFORM_HOSTS names the true central domains.
         if (in_array($normalizedHost, self::LOCAL_HOSTS, true)) {
             return false;
-        }
-
-        $appHost = $this->normalize((string) (parse_url((string) config('app.url'), PHP_URL_HOST) ?: ''));
-        if ($appHost !== '' && $appHost === $normalizedHost) {
-            return true;
         }
 
         return collect(explode(',', (string) config('site.platform_hosts', '')))
