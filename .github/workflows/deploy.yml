@@ -27,7 +27,11 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: '22'
-          cache: 'npm'
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
 
       - name: Get Composer Cache Directory
         id: composer-cache
@@ -45,10 +49,10 @@ jobs:
           COMPOSER_AUTH: '{"github-oauth": {"github.com": "${{ secrets.ENPII_ASSISTANT_PAT || secrets.GH_PAT || secrets.PACKAGE_PAT || secrets.COMPOSER_AUTH_TOKEN || secrets.GITHUB_TOKEN }}"}}'
         run: composer install --prefer-dist --no-interaction --no-progress
 
-      - name: Install NPM Dependencies & Build Assets
+      - name: Install Bun Dependencies & Build Assets
         run: |
-          npm ci
-          npm run build
+          bun install --frozen-lockfile
+          bun run build
 
       - name: Check Code Style (Pint)
         run: vendor/bin/pint --test
@@ -107,11 +111,10 @@ jobs:
             fi
 
             echo "Building Vite frontend assets on server..."
-            if command -v npm >/dev/null 2>&1; then
-              npm ci --prefer-offline --no-audit
-              npm run build
+            if command -v bun >/dev/null 2>&1; then
+              bun install --frozen-lockfile && bun run build
             else
-              docker run --rm -v "$(pwd)":/app -w /app node:22-alpine sh -c "npm ci && npm run build"
+              docker run --rm -v "$(pwd)":/app -w /app oven/bun:1 sh -c "bun install --frozen-lockfile && bun run build"
             fi
             
             echo "Running platform migrations..."
