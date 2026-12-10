@@ -133,5 +133,12 @@ return [
             'port' => env('REDIS_PORT', '6379'),
             'database' => env('REDIS_CACHE_DB', '1'),
         ],
+        'sso' => [
+            'host' => env('SSO_REDIS_HOST', 'core-sso-redis'),
+            'password' => env('SSO_REDIS_PASSWORD'),
+            'port' => env('SSO_REDIS_PORT', '6379'),
+            'database' => env('SSO_REDIS_DB', '0'),
+            'prefix' => '',
+        ],
     ],
 ];

@@ -52,6 +52,7 @@ use App\Http\Controllers\Admin\TenantUserController as AdminTenantUserController
 use App\Http\Controllers\Admin\UserManagementController;
 use App\Http\Controllers\Assets\AssetController;
 use App\Http\Controllers\Auth\ForgotPasswordController;
+use App\Http\Controllers\Auth\HoldingSsoController;
 use App\Http\Controllers\Auth\UserLoginController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\Billing\InvoiceController as TenantInvoiceController;
@@ -165,6 +166,8 @@ Route::middleware('guest')->group(function (): void {
     Route::get('/forgot-password/reset', [ForgotPasswordController::class, 'showResetForm'])->name('password.reset.form');
     Route::post('/forgot-password/reset', [ForgotPasswordController::class, 'resetPassword'])->middleware('throttle:5,1')->name('password.reset');
 });
+
+Route::get('/auth/holding', HoldingSsoController::class)->name('auth.holding');
 
 Route::post('/logout', [AuthController::class, 'logout'])
     ->middleware('auth')

@@ -8,12 +8,17 @@ use App\Domain\Billing\Services\SubscriptionGateService;
 use App\Http\Requests\LoginRequest;
 use App\Models\Platform\Tenant;
 use App\Models\User;
+use App\Services\Identity\IdentityAuthorityClient;
+use App\Services\Identity\IdentityAuthorityUnavailable;
 use App\Tenancy\Services\PlatformHostResolver;
 use App\Tenancy\Services\PublicSiteResolver;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -24,6 +29,7 @@ final class AuthController
         private readonly PlatformHostResolver $platformHosts,
         private readonly PublicSiteResolver $publicSites,
         private readonly SubscriptionGateService $subscriptionGate,
+        private readonly IdentityAuthorityClient $identityAuthority,
     ) {}
 
     public function showLogin(Request $request): Response|RedirectResponse
@@ -58,6 +64,15 @@ final class AuthController
         $identifier = (string) $request->validated('identifier');
         $password = (string) $request->validated('password');
         $remember = (bool) $request->boolean('remember');
+        $throttleKey = 'login:'.Str::transliterate(Str::lower($identifier)).'|'.$request->ip();
+
+        if (RateLimiter::tooManyAttempts($throttleKey, 5)) {
+            $seconds = RateLimiter::availableIn($throttleKey);
+
+            throw ValidationException::withMessages([
+                'identifier' => "Terlalu banyak percobaan masuk. Silakan coba lagi dalam {$seconds} detik.",
+            ]);
+        }
 
         $user = User::query()
             ->where(function ($query) use ($identifier): void {
@@ -67,11 +82,41 @@ final class AuthController
             ->where('status', 'active')
             ->first();
 
-        if ($user === null || ! Hash::check($password, (string) $user->password)) {
+        if ($user === null) {
+            RateLimiter::hit($throttleKey, 60);
+
             throw ValidationException::withMessages([
                 'identifier' => 'Kredensial yang diberikan tidak valid.',
             ]);
         }
+
+        $authorityDecision = 'local';
+
+        if (! $user->is_superadmin && trim((string) $user->email) !== '' && $this->identityAuthority->isConfigured()) {
+            try {
+                if ($this->identityAuthority->verify((string) $user->email, $password) === null) {
+                    RateLimiter::hit($throttleKey, 60);
+
+                    throw ValidationException::withMessages([
+                        'identifier' => 'Kredensial yang diberikan tidak valid.',
+                    ]);
+                }
+
+                $authorityDecision = 'authority';
+            } catch (IdentityAuthorityUnavailable) {
+                Log::warning('identity authority unavailable, fallback local hash');
+            }
+        }
+
+        if ($authorityDecision === 'local' && ! Hash::check($password, (string) $user->password)) {
+            RateLimiter::hit($throttleKey, 60);
+
+            throw ValidationException::withMessages([
+                'identifier' => 'Kredensial yang diberikan tidak valid.',
+            ]);
+        }
+
+        RateLimiter::clear($throttleKey);
 
         // Domain pusat hanya untuk akun pusat. Akun tenant harus login lewat
         // domain tenant masing-masing agar tidak tercampur dengan panel pusat.
@@ -92,7 +137,11 @@ final class AuthController
 
         $user->forceFill(['last_login_at' => now()])->save();
         Auth::login($user, $remember);
-        Auth::logoutOtherDevices($password);
+
+        if ($authorityDecision === 'local') {
+            Auth::logoutOtherDevices($password);
+        }
+
         $request->session()->regenerate();
 
         $request->session()->flash('success', 'Login berhasil. Selamat datang kembali.');
