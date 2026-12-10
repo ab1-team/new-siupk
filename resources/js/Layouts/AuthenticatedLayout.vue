@@ -49,6 +49,7 @@ const profilePhotoOpen = ref(false);
 const logoEditorOpen = ref(false);
 const canManageLogo = computed(() => can('settings.manage') || can('sop.manage'));
 const logoUploadUrl = computed(() => (can('settings.manage') ? '/settings/logo' : '/settings/sop/logo'));
+const canViewBilling = computed(() => can('billing.view') && menuAllowed('/billing/invoices'));
 const { showShortcutsModal } = useKeyboardShortcuts();
 
 const SIDEBAR_KEY = 'siupk-auth-sidebar';
@@ -587,12 +588,6 @@ const sections = [
         ],
     },
     {
-        label: t('Tagihan'),
-        items: [
-            { label: t('Daftar Tagihan'), icon: 'receipt_long', href: '/billing/invoices' },
-        ],
-    },
-    {
         label: t('Pengguna'),
         items: [
             {
@@ -956,6 +951,17 @@ function onParentItemClick(item, event) {
                 >
                     <AppIcon name="history_edu" class="text-xl leading-none" />
                 </Link>
+                <AppIconButton
+                    v-if="canViewBilling"
+                    name="receipt_long"
+                    tone="neutral"
+                    rounded="full"
+                    class="shrink-0 text-on-surface-variant transition-colors hover:bg-surface-container hover:text-primary"
+                    :class="currentPath === '/billing/invoices' && 'bg-surface-container text-primary'"
+                    :tooltip="t('Tagihan')"
+                    :aria-label="t('Tagihan')"
+                    @click="router.visit('/billing/invoices')"
+                />
                 <NotificationDropdown />
 
                 <!-- Profile pill -->

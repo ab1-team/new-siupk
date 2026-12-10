@@ -1,6 +1,4 @@
 <script setup>
-import { useI18n } from '../i18n';
-const { t } = useI18n();
 defineOptions({ inheritAttrs: false });
 
 import { ref, useId, watch } from 'vue';
@@ -36,6 +34,14 @@ function formatCurrency(val) {
     if (val === null || val === undefined || val === '') return '';
 
     let str = String(val).trim();
+    let negative = false;
+
+    if (str.startsWith('-')) {
+        negative = true;
+        str = str.slice(1);
+    } else if (typeof val === 'number' && val < 0) {
+        negative = true;
+    }
 
     // Number primitive dari JS native (mis. backend kirim 100000.5) → "100000.5".
     // Titik di sini = desimal JS, bukan ribuan. Normalisasi: kalau Number, kita
@@ -70,7 +76,7 @@ function formatCurrency(val) {
     // Bersihkan: decPart — hanya digit (koma tambahan diabaikan — user error).
     const decDigits = decPartRaw.replace(/\D/g, '');
 
-    if (intDigits === '' && decDigits === '') return '';
+    if (intDigits === '' && decDigits === '') return negative ? '-' : '';
 
     const formattedInt = intDigits
         ? Number(intDigits).toLocaleString('id-ID')
@@ -78,15 +84,21 @@ function formatCurrency(val) {
 
     if (props.allowDecimal && decDigits !== '') {
         const slicedDec = decDigits.slice(0, props.maxDecimals);
-        return `${formattedInt},${slicedDec}`;
+        return `${negative ? '-' : ''}${formattedInt},${slicedDec}`;
     }
 
-    return formattedInt;
+    return `${negative ? '-' : ''}${formattedInt}`;
 }
 
 function parseToNumber(val) {
     if (val === null || val === undefined || val === '') return null;
     let str = String(val).trim();
+    let negative = false;
+
+    if (str.startsWith('-')) {
+        negative = true;
+        str = str.slice(1);
+    }
 
     // id-ID invariant: koma = desimal, titik = ribuan. Pisah via koma pertama.
     const firstComma = str.indexOf(',');
@@ -117,7 +129,9 @@ function parseToNumber(val) {
     const fractionValue = parseInt(slicedDec, 10);
     const divisor = Math.pow(10, slicedDec.length);
 
-    return intNum + fractionValue / divisor;
+    const value = intNum + fractionValue / divisor;
+
+    return negative ? -value : value;
 }
 
 watch(model, (newVal) => {
@@ -169,32 +183,23 @@ function onBlur() {
     }
 
     let finalNum = num;
-    if (props.min !== null && finalNum < props.min) finalNum = props.min;
+    if (props.min !== null && finalNum >= 0 && finalNum < props.min) finalNum = props.min;
     if (props.max !== null && finalNum > props.max) finalNum = props.max;
 
     model.value = finalNum;
     displayValue.value = formatCurrency(finalNum);
 }
 
-function adjust(delta) {
-    const current = parseToNumber(model.value) ?? 0;
-    const next = current + delta;
-    if (props.min !== null && next < props.min) return;
-    if (props.max !== null && next > props.max) return;
-    model.value = next;
-    displayValue.value = formatCurrency(next);
-}
-
 watch(model, () => {
     const number = parseToNumber(model.value);
-    if (number !== null && props.min !== null && number < props.min) model.value = props.min;
+    if (number !== null && number >= 0 && props.min !== null && number < props.min) model.value = props.min;
 });
 </script>
 
 <template>
     <div class="min-w-0 space-y-1.5">
         <div v-if="!hideLabel" class="ml-1 flex items-center gap-1.5">
-            <label :for="inputId" class="block text-sm font-bold uppercase tracking-wider text-primary">{{ label }}</label>
+            <label :for="inputId" class="block text-sm font-medium text-primary">{{ label }}</label>
             <AppTooltip v-if="tooltip" :id="`${inputId}-tooltip`" :text="tooltip" />
         </div>
         <label v-else :for="inputId" class="sr-only">{{ label }}</label>
@@ -207,30 +212,18 @@ watch(model, () => {
                 :aria-invalid="Boolean(error)"
                 :aria-describedby="[
                     error && `${inputId}-error`,
-                    hint && `${inputId}-hint`,
                     tooltip && `${inputId}-tooltip`
                 ].filter(Boolean).join(' ') || undefined"
                 :readonly="readonly"
                 :placeholder="readonly ? undefined : (placeholder ?? defaultPlaceholder('currency', label))"
-                class="h-11 w-full min-w-0 rounded-xl border bg-surface-container-lowest px-3.5 text-sm text-primary transition placeholder:text-outline focus:border-primary-container focus:ring-2 focus:ring-primary-container/10 focus:outline-none read-only:cursor-default read-only:bg-surface-container-low read-only:text-on-surface-variant"
-                :class="[error ? 'border-error' : 'border-outline-variant', icon && 'pl-11', !readonly && showStepper && 'pr-16']"
+                class="h-10 w-full min-w-0 rounded-lg border bg-surface-container-lowest px-3 text-sm text-primary transition placeholder:text-outline focus:border-primary-container focus:ring-2 focus:ring-primary-container/10 focus:outline-none read-only:cursor-default read-only:bg-surface-container-low read-only:text-on-surface-variant"
+                :class="[error ? 'border-error' : 'border-outline-variant', icon && 'pl-10']"
                 v-bind="$attrs"
                 @input="onInput"
                 @focus="onFocus"
                 @blur="onBlur"
-                @keydown.up.prevent="adjust(step)"
-                @keydown.down.prevent="adjust(-step)"
             >
-            <div v-if="showStepper && !readonly" class="absolute right-1.5 top-1/2 flex h-9 -translate-y-1/2 items-center gap-1">
-                <button v-if="!readonly" type="button" tabindex="-1" class="flex h-8 w-8 items-center justify-center rounded-lg text-on-surface-variant transition hover:bg-surface-container-low focus:bg-surface-container-low focus:outline-none" :aria-label="t('Kurangi nilai')" @click="adjust(-step)">
-                    <AppIcon name="remove" class="text-base" />
-                </button>
-                <button v-if="!readonly" type="button" tabindex="-1" class="flex h-8 w-8 items-center justify-center rounded-lg text-on-surface-variant transition hover:bg-surface-container-low focus:bg-surface-container-low focus:outline-none" :aria-label="t('Tambah nilai')" @click="adjust(step)">
-                    <AppIcon name="add" class="text-base" />
-                </button>
-            </div>
         </div>
         <p v-if="error" :id="`${inputId}-error`" class="ml-1 text-sm text-error">{{ error }}</p>
-        <p v-else-if="hint" :id="`${inputId}-hint`" class="ml-1 text-sm text-on-surface-variant">{{ hint }}</p>
     </div>
 </template>

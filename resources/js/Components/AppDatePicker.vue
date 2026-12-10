@@ -332,14 +332,14 @@ const todayActionLabel = computed(() => props.mode === 'year' ? t('Tahun ini') :
 
 <template>
     <div ref="root" class="space-y-1.5">
-        <label v-if="!hideLabel" :for="inputId" class="ml-1 block text-sm font-bold uppercase tracking-wider text-primary">{{ label }}</label>
+        <label v-if="!hideLabel" :for="inputId" class="ml-1 block text-sm font-medium text-primary">{{ label }}</label>
         <label v-else :for="inputId" class="sr-only">{{ label }}</label>
         <div class="relative">
             <button
                 :id="inputId"
                 ref="trigger"
                 type="button"
-                class="flex h-11 w-full items-center gap-2 rounded-xl border bg-surface-container-lowest px-3.5 text-left text-sm text-primary transition-all duration-150 active:scale-[0.99] focus:border-primary-container focus:ring-2 focus:ring-primary-container/10 focus:outline-none disabled:cursor-not-allowed disabled:opacity-60 disabled:active:scale-100"
+                class="flex h-10 w-full items-center gap-2 rounded-lg border bg-surface-container-lowest px-3 text-left text-sm text-primary transition-all duration-150 active:scale-[0.99] focus:border-primary-container focus:ring-2 focus:ring-primary-container/10 focus:outline-none disabled:cursor-not-allowed disabled:opacity-60 disabled:active:scale-100"
                 :class="[error ? 'border-error' : 'border-outline-variant', clearable && model && 'pr-9']"
                 :disabled="disabled"
                 :aria-expanded="open"
@@ -427,7 +427,6 @@ const todayActionLabel = computed(() => props.mode === 'year' ? t('Tahun ini') :
             </Teleport>
         </div>
         <p v-if="error" :id="`${inputId}-error`" class="ml-1 text-sm text-error">{{ error }}</p>
-        <p v-else-if="hint" :id="`${inputId}-hint`" class="ml-1 text-sm text-on-surface-variant">{{ hint }}</p>
     </div>
 </template>
 

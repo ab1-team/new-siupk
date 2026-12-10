@@ -1,11 +1,11 @@
 const MAX_LENGTH = 26;
 
 const FALLBACKS = {
-    input: 'Masukkan nilai',
-    currency: 'Masukkan nominal',
-    textarea: 'Masukkan catatan',
+    input: 'Contoh: teks',
+    currency: 'Contoh: 500.000',
+    textarea: 'Contoh: catatan',
     select: 'Pilih opsi',
-    date: 'Pilih tanggal',
+    date: 'Contoh: 31/12/2026',
 };
 
 /**
@@ -19,8 +19,10 @@ export function defaultPlaceholder(kind, label) {
         .replace(/\s+/g, ' ')
         .trim();
 
-    const verb = kind === 'select' || kind === 'date' ? 'Pilih' : 'Masukkan';
-    const candidate = `${verb} ${cleanLabel.toLowerCase()}`;
+    if (kind === 'currency') return FALLBACKS.currency;
+    if (kind === 'date') return FALLBACKS.date;
+
+    const candidate = `Contoh: ${cleanLabel.toLowerCase()}`;
 
     return candidate.length <= MAX_LENGTH ? candidate : (FALLBACKS[kind] ?? FALLBACKS.input);
 }
