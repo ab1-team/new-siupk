@@ -366,8 +366,7 @@ function submitBulkReverse() {
                         <thead class="sticky top-0 z-10 bg-surface-container-low text-left text-xs uppercase tracking-wide text-on-surface-variant">
                             <tr>
                                 <th v-if="allowReverse" class="w-10 px-3 py-3 text-center">
-                                    <AppCheckbox
-                                        :model-value="allSelected"
+                                    <AppCheckbox :model-value="allSelected"
                                         :indeterminate="isIndeterminate"
                                         :disabled="reversableRowsOnPage.length === 0"
                                         :aria-label="t('Pilih semua di halaman ini')"
@@ -400,10 +399,7 @@ function submitBulkReverse() {
                                 :class="selectedRowIds.includes(row.row_id) ? 'bg-primary-container/20' : ''"
                             >
                                 <td v-if="allowReverse" class="w-10 px-3 py-3 text-center align-middle">
-                                    <AppCheckbox
-                                        v-if="row.can_reverse"
-                                        v-model="selectedRowIds"
-                                        :value="row.row_id"
+                                    <AppCheckbox v-if="row.can_reverse" v-model="selectedRowIds" :value="row.row_id"
                                         :aria-label="`Pilih jurnal #${row.id}`"
                                     />
                                     <span v-else class="text-xs text-outline">—</span>

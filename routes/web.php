@@ -864,7 +864,6 @@ Route::middleware(['auth', 'tenant', 'menu.access', 'subscription.active'])->gro
         Route::get('/accounts', [ChartOfAccountsController::class, 'index'])->name('accounts.index');
 
         // Assets
-        Route::get('/assets', [AssetController::class, 'index'])->name('assets.index');
         Route::get('/assets/{asset}', [AssetController::class, 'show'])->whereNumber('asset')->name('assets.show');
         Route::get('/assets/{asset}/edit', [AssetController::class, 'edit'])->whereNumber('asset')->name('assets.edit');
         Route::put('/assets/{asset}', [AssetController::class, 'update'])->whereNumber('asset')->name('assets.update');

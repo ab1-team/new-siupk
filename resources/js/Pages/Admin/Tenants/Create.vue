@@ -3,7 +3,7 @@ import { Head, Link, useForm } from '@inertiajs/vue3';
 import { reactive, ref, watch } from 'vue';
 import AppButton from '../../../Components/AppButton.vue';
 import AppCard from '../../../Components/AppCard.vue';
-import AppCheckbox from '../../../Components/AppCheckbox.vue';
+import AppSwitch from '../../../Components/AppSwitch.vue';
 import AppInput from '../../../Components/AppInput.vue';
 import LocationMapPicker from '../../../Components/LocationMapPicker.vue';
 import SmartSelect from '../../../Components/SmartSelect.vue';
@@ -157,15 +157,12 @@ function submit() {
                         <p class="mt-1 text-xs text-on-surface-variant">
                             {{ t('Modul opsional hanya membuat tabel untuk lokasi yang membutuhkannya. Modul lain tetap dapat diaktifkan kemudian dari halaman detail tenant.') }}
                         </p>
-                        <label class="mt-3 flex items-start gap-3 rounded-xl border border-outline-variant bg-surface-container-low p-4">
-                            <AppCheckbox v-model="form.with_simpanan" />
-                            <span class="min-w-0">
-                                <span class="block font-semibold text-on-surface">{{ t('Sertakan modul Simpanan') }}</span>
-                                <span class="block text-xs text-on-surface-variant">
-                                    {{ t('Membuat tabel simp_* khusus tenant ini beserta jenis simpanan default: Pokok, Wajib, Sukarela, dan Berjangka.') }}
-                                </span>
-                            </span>
-                        </label>
+                        <AppSwitch
+                            v-model="form.with_simpanan"
+                            :label="t('Sertakan modul Simpanan')"
+                            :description="t('Membuat tabel simp_* khusus tenant ini beserta jenis simpanan default: Pokok, Wajib, Sukarela, dan Berjangka.')"
+                            class="mt-3"
+                        />
                     </div>
 
                     <div class="flex justify-end gap-3">

@@ -630,7 +630,7 @@ async function sendBillingWithProgress() {
                                     <td class="px-4 py-4">
                                         <div class="flex flex-col gap-2">
                                             <div class="flex items-center gap-2">
-                                                <AppCheckbox :model-value="instance.is_default" @update:model-value="toggleDefault(instance)" />
+                                                <AppSwitch :model-value="instance.is_default" @update:model-value="toggleDefault(instance)" />
                                                 <span class="text-sm text-on-surface-variant">{{ t('Default') }}</span>
                                             </div>
                                             <AppSwitch :model-value="instance.is_active" @update:model-value="toggleActive(instance)" />
@@ -704,8 +704,8 @@ async function sendBillingWithProgress() {
                 <AppInput v-model="form.phone_number" :label="t('Nomor WhatsApp (opsional)')" placeholder="08xxxxxxxxxx" :error="form.errors.phone_number" :hint="t('Boleh diisi setelah nomor tersambung.')" />
                 <AppInput v-model.number="form.daily_limit" :label="t('Batas Pesan Harian')" type="number" min="0" :error="form.errors.daily_limit" :hint="t('Isi 0 untuk tanpa batas.')" />
                 <div class="grid gap-3 rounded-xl border border-outline-variant bg-surface-container-low p-4 sm:grid-cols-2">
-                    <AppCheckbox v-model="form.is_default" :label="t('Jadikan nomor utama')" />
-                    <AppCheckbox v-model="form.is_active" :label="t('Instance aktif')" />
+                    <AppSwitch v-model="form.is_default" :label="t('Jadikan nomor utama')" />
+                    <AppSwitch v-model="form.is_active" :label="t('Instance aktif')" />
                 </div>
             </form>
             <template #footer>
@@ -864,9 +864,7 @@ async function sendBillingWithProgress() {
                             <thead class="bg-surface-container-low text-[11px] uppercase tracking-wider text-on-surface-variant">
                                 <tr>
                                     <th class="w-10 px-3 py-2">
-                                        <AppCheckbox
-                                            :model-value="isAllFilteredSelected"
-                                            :indeterminate="!isAllFilteredSelected && filteredItems.some((i) => selected[i.installment_row_id])"
+                                        <AppCheckbox :model-value="isAllFilteredSelected" :indeterminate="!isAllFilteredSelected && filteredItems.some((i) => selected[i.installment_row_id])"
                                             :disabled="filteredItems.filter((i) => i.can_send).length === 0"
                                             @update:model-value="toggleSelectAll"
                                         />
