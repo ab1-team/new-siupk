@@ -54,7 +54,7 @@ const donutSlices = computed(() => {
                             {{ t('Ringkasan operasional SaaS hari ini.') }}
                         </p>
                     </div>
-                    <div class="flex shrink-0 flex-row items-center gap-2">
+                    <div class="flex flex-row flex-wrap items-center gap-2 md:shrink-0 md:flex-nowrap">
                         <Link href="/admin/tenants/create">
                             <AppButton icon="add">{{ t('Tambah Tenant') }}</AppButton>
                         </Link>
