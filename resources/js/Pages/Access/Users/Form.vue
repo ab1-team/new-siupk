@@ -5,7 +5,7 @@ import { Head, Link, useForm } from '@inertiajs/vue3';
 import { computed, onMounted, ref } from 'vue';
 import AppButton from '../../../Components/AppButton.vue';
 import AppCard from '../../../Components/AppCard.vue';
-import AppCheckbox from '../../../Components/AppCheckbox.vue';
+import AppSwitch from '../../../Components/AppSwitch.vue';
 import AppDatePicker from '../../../Components/AppDatePicker.vue';
 import AppIcon from '../../../Components/AppIcon.vue';
 import AppInput from '../../../Components/AppInput.vue';
@@ -167,8 +167,11 @@ function submit() {
                         </div>
 
                         <div class="border-t border-outline-variant pt-4 space-y-3">
-                            <AppCheckbox v-model="form.is_village_user" :label="t('Tandai sebagai Operator Desa Khusus')" />
-                            <p class="text-xs text-on-surface-variant">{{ t('Operator desa hanya memiliki hak akses terbatas untuk menginput proposal dan data anggota di desa tertentu.') }}</p>
+                            <AppSwitch
+                                v-model="form.is_village_user"
+                                :label="t('Tandai sebagai Operator Desa Khusus')"
+                                :description="t('Operator desa hanya memiliki hak akses terbatas untuk menginput proposal dan data anggota di desa tertentu.')"
+                            />
                             <div v-if="showVillageSelect" class="pt-2">
                                 <SmartSelect
                                     v-model="form.village_row_id"

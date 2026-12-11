@@ -322,6 +322,7 @@ const sections = [
         label: t('Pengaturan'),
         items: [
             { label: t('Pengaturan'), icon: 'settings', href: '/settings', exact: true },
+            { label: t('Bagan Akun'), icon: 'account_tree', href: '/accounting/chart-of-accounts' },
             { label: t('Gerbang WhatsApp'), icon: 'chat', href: '/settings/whatsapp' },
         ],
     },
@@ -424,10 +425,8 @@ const sections = [
                         ],
                     },
                     { label: t('Daftar Jurnal'), href: '/accounting/journals' },
-                    { label: t('Daftar Inventaris'), href: '/accounting/assets' },
                 ],
             },
-            { label: t('Bagan Akun'), icon: 'account_tree', href: '/accounting/chart-of-accounts' },
             {
                 key: 'finance-periodic',
                 label: t('Periodik'),

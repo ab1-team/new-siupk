@@ -1190,9 +1190,7 @@ onBeforeUnmount(() => {
                         <label class="ml-1 block text-sm font-bold uppercase tracking-wider text-primary">Tool Scope (kosongkan = semua tools)</label>
                         <div class="grid max-h-56 grid-cols-1 gap-2 overflow-y-auto rounded-xl border border-outline-variant bg-surface-container-lowest p-3 sm:grid-cols-2">
                             <label v-for="tool in tools" :key="tool.id" class="flex items-start gap-2 rounded-lg p-2 hover:bg-surface-container-low">
-                                <AppCheckbox
-                                    class="mt-1"
-                                    :value="tool.id"
+                                <AppCheckbox class="mt-1" :value="tool.id"
                                     :model-value="personaModal.data.tool_ids.includes(tool.id)"
                                     @update:model-value="(checked) => {
                                         if (checked && !personaModal.data.tool_ids.includes(tool.id)) {
@@ -1288,6 +1286,5 @@ onBeforeUnmount(() => {
 .fade-enter-active, .fade-leave-active { transition: opacity 200ms ease; }
 .fade-enter-from, .fade-leave-to { opacity: 0; }
 </style>
-
 
 

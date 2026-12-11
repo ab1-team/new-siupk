@@ -349,8 +349,8 @@ const todayActionLabel = computed(() => props.mode === 'year' ? t('Tahun ini') :
                 @click="open ? closeCalendar() : openCalendar()"
                 @keydown.esc="closeCalendar(true)"
             >
-                <AppIcon v-if="icon" :name="icon" class="shrink-0 text-base text-outline" />
                 <span class="min-w-0 flex-1 truncate" :class="displayValue ? 'text-primary' : 'text-outline'">{{ displayValue || (placeholder ?? defaultPlaceholder('date', label)) }}</span>
+                <AppIcon :name="icon" class="pointer-events-none shrink-0 text-base text-outline" />
                 <button
                     v-if="clearable && model"
                     type="button"

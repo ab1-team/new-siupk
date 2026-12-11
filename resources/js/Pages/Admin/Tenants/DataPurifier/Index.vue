@@ -370,8 +370,7 @@ function submitResetTraining() {
                         <thead class="border-b border-outline-variant bg-surface-container-low text-on-surface-variant">
                             <tr>
                                 <th class="w-10 px-3 py-3 text-center">
-                                    <AppCheckbox
-                                        :model-value="allSelected"
+                                    <AppCheckbox :model-value="allSelected"
                                         :indeterminate="isIndeterminate"
                                         :disabled="rows.length === 0"
                                         :aria-label="t('Pilih semua di halaman ini')"
@@ -400,9 +399,7 @@ function submitResetTraining() {
                                 :class="selectedRowIds.includes(row.row_id) ? 'bg-error-container/15' : ''"
                             >
                                 <td class="w-10 px-3 py-3 text-center">
-                                    <AppCheckbox
-                                        v-model="selectedRowIds"
-                                        :value="row.row_id"
+                                    <AppCheckbox v-model="selectedRowIds" :value="row.row_id"
                                         :aria-label="`${t('Pilih transaksi')} #${row.id}`"
                                     />
                                 </td>
