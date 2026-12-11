@@ -338,7 +338,7 @@ function logout() {
                 />
                 <Link
                     href="/changelog"
-                    class="grid size-10 shrink-0 place-items-center rounded-full text-on-surface-variant transition-colors hover:bg-surface-container hover:text-primary"
+                    class="hidden size-10 shrink-0 place-items-center rounded-full text-on-surface-variant transition-colors hover:bg-surface-container hover:text-primary sm:grid"
                     :class="currentPath === '/changelog' && 'bg-surface-container text-primary'"
                     :title="t('Catatan Rilis & Changelog')"
                     :aria-label="t('Catatan Rilis & Changelog')"
