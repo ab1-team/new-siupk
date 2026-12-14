@@ -5,6 +5,7 @@ declare(strict_types=1);
 use App\Http\Controllers\Api\Desktop\DesktopSyncController;
 use App\Http\Controllers\Api\Holding\HoldingReportController;
 use App\Http\Controllers\Api\Holding\HoldingTenantController;
+use App\Http\Controllers\Api\Identity\IdentitySyncController;
 use App\Http\Controllers\Api\Mobile\MobileAuthController;
 use App\Http\Controllers\Api\Mobile\MobileCollectionController;
 use App\Http\Controllers\Api\Mobile\MobileExecutiveController;
@@ -82,6 +83,10 @@ $registerHoldingRoutes = function (string $prefix): void {
 
 $registerHoldingRoutes('v1/holding');
 $registerHoldingRoutes('holding');
+
+Route::middleware(['orchestrator.signature'])
+    ->post('/v1/identity/sync', IdentitySyncController::class)
+    ->name('api.identity.sync');
 
 /*
 |--------------------------------------------------------------------------

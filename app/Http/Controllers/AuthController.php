@@ -94,12 +94,18 @@ final class AuthController
 
         if (! $user->is_superadmin && trim((string) $user->email) !== '' && $this->identityAuthority->isConfigured()) {
             try {
-                if ($this->identityAuthority->verify((string) $user->email, $password) === null) {
+                $authorityPayload = $this->identityAuthority->verify((string) $user->email, $password);
+                if ($authorityPayload === null) {
                     RateLimiter::hit($throttleKey, 60);
 
                     throw ValidationException::withMessages([
                         'identifier' => 'Kredensial yang diberikan tidak valid.',
                     ]);
+                }
+
+                $authorityPublicId = $authorityPayload['user']['public_id'] ?? null;
+                if (is_string($authorityPublicId) && $authorityPublicId !== '' && $user->identity_public_id === null) {
+                    $user->forceFill(['identity_public_id' => $authorityPublicId])->save();
                 }
 
                 $authorityDecision = 'authority';

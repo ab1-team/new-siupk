@@ -83,6 +83,11 @@ final class HoldingSsoController
                     'last_login_at' => now(),
                 ];
 
+                $identityPublicId = $this->identityPublicId($payload);
+                if ($identityPublicId !== null) {
+                    $values['identity_public_id'] = $identityPublicId;
+                }
+
                 if ($user === null) {
                     $publicId = (string) Str::ulid();
                     $user = User::query()->create([
@@ -135,6 +140,14 @@ final class HoldingSsoController
 
     private function findUserForSso(array $payload): ?User
     {
+        $identityPublicId = $this->identityPublicId($payload);
+        if ($identityPublicId !== null) {
+            $user = User::query()->where('identity_public_id', $identityPublicId)->lockForUpdate()->first();
+            if ($user !== null) {
+                return $user;
+            }
+        }
+
         $user = User::query()->where('email', $payload['email'])->lockForUpdate()->first();
         if ($user !== null) {
             return $user;
@@ -155,6 +168,18 @@ final class HoldingSsoController
         }
 
         return null;
+    }
+
+    private function identityPublicId(array $payload): ?string
+    {
+        $value = $payload['user']['public_id'] ?? $payload['public_id'] ?? null;
+        if (! is_string($value)) {
+            return null;
+        }
+
+        $value = trim($value);
+
+        return $value === '' ? null : $value;
     }
 
     private function optionalString(array $payload, string $key): ?string
@@ -205,7 +230,7 @@ final class HoldingSsoController
 
     private function hasValidOptionalIdentityFields(array $payload): bool
     {
-        foreach (['username', 'legacy_username'] as $key) {
+        foreach (['username', 'legacy_username', 'public_id'] as $key) {
             if (array_key_exists($key, $payload) && $payload[$key] !== null) {
                 if (! is_string($payload[$key]) || trim($payload[$key]) === '') {
                     return false;
