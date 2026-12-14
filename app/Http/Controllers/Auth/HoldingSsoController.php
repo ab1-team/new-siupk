@@ -68,7 +68,7 @@ final class HoldingSsoController
             $context->initialize($tenant, $placement, $shard);
 
             $user = DB::connection('platform')->transaction(function () use ($payload, $tenant, $permissions, $role): User {
-                $user = User::query()->where('email', $payload['email'])->lockForUpdate()->first();
+                $user = $this->findUserForSso($payload);
                 if ($user !== null && (
                     ($user->tenant_id !== null && (int) $user->tenant_id !== (int) $tenant->row_id)
                     || $user->memberships()->where('tenant_id', '!=', $tenant->row_id)->exists()
@@ -133,6 +133,57 @@ final class HoldingSsoController
         }
     }
 
+    private function findUserForSso(array $payload): ?User
+    {
+        $user = User::query()->where('email', $payload['email'])->lockForUpdate()->first();
+        if ($user !== null) {
+            return $user;
+        }
+
+        $username = $this->optionalString($payload, 'username')
+            ?? $this->optionalString($payload, 'legacy_username');
+        if ($username !== null) {
+            $user = User::query()->where('username', $username)->lockForUpdate()->first();
+            if ($user !== null) {
+                return $user;
+            }
+        }
+
+        $legacyUserId = $this->optionalIdentifier($payload, 'legacy_user_id');
+        if ($legacyUserId !== null) {
+            return User::query()->where('phone', 'sidbm-legacy-'.$legacyUserId)->lockForUpdate()->first();
+        }
+
+        return null;
+    }
+
+    private function optionalString(array $payload, string $key): ?string
+    {
+        $value = $payload[$key] ?? null;
+        if (! is_string($value)) {
+            return null;
+        }
+
+        $value = trim($value);
+
+        return $value === '' ? null : $value;
+    }
+
+    private function optionalIdentifier(array $payload, string $key): ?string
+    {
+        $value = $payload[$key] ?? null;
+        if (is_int($value) && $value > 0) {
+            return (string) $value;
+        }
+        if (is_string($value)) {
+            $value = trim($value);
+
+            return $value === '' ? null : $value;
+        }
+
+        return null;
+    }
+
     private function isValidPayload(array $payload): bool
     {
         foreach (['tenant_application_id', 'user_id', 'email', 'name', 'role', 'tenant_name', 'sub_tenant_code', 'exp'] as $key) {
@@ -148,7 +199,29 @@ final class HoldingSsoController
             && is_string($payload['role']) && $payload['role'] !== ''
             && ($payload['tenant_name'] === null || is_string($payload['tenant_name']))
             && ($payload['sub_tenant_code'] === null || is_string($payload['sub_tenant_code']))
-            && is_numeric($payload['exp']) && (int) $payload['exp'] > now()->timestamp;
+            && is_numeric($payload['exp']) && (int) $payload['exp'] > now()->timestamp
+            && $this->hasValidOptionalIdentityFields($payload);
+    }
+
+    private function hasValidOptionalIdentityFields(array $payload): bool
+    {
+        foreach (['username', 'legacy_username'] as $key) {
+            if (array_key_exists($key, $payload) && $payload[$key] !== null) {
+                if (! is_string($payload[$key]) || trim($payload[$key]) === '') {
+                    return false;
+                }
+            }
+        }
+
+        if (array_key_exists('legacy_user_id', $payload) && $payload['legacy_user_id'] !== null) {
+            $legacyUserId = $payload['legacy_user_id'];
+            if (! (is_int($legacyUserId) && $legacyUserId > 0)
+                && ! (is_string($legacyUserId) && trim($legacyUserId) !== '')) {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     private function hasValidSignature(array $payload): bool
